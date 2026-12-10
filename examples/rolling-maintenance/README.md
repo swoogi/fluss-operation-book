@@ -4,7 +4,7 @@ Fluss 버전과 Helm 리비전을 고정하고 세 TabletServer의 Pod를 하나
 
 ## 전용 환경 배포
 
-저장소 루트의 Bash에서 실행한다. 서로 다른 hostname을 가진 스케줄 가능 워커 3대, 기본 StorageClass(동적 프로비저닝, 1Gi RWO 볼륨 3개), 네임스페이스 생성·Helm 배포·Pod exec·eviction 권한, Helm 3, kubectl, Python 3, Bash가 필요하다. 별도 외부 포트나 객체 저장소는 쓰지 않는다. kind에서는 [부록의 세 워커 전환 절차](../../docs/kind.md#세-워커-클러스터로-전환하기)를 따라 제어면 하나와 서로 다른 hostname의 워커 세 대가 모두 Ready인지 확인한다. [4장 예제](../worker-placement/README.md)의 방법으로 모든 후보 워커에 [1장 SQL 클라이언트 이미지](../first-deployment/README.md)를 적재한다. 이 절차는 4 CPU·8GiB Colima VM에 제어면과 워커 세 대를 함께 띄워 실행했다.
+저장소 루트의 Bash에서 실행한다. 서로 다른 hostname을 가진 스케줄 가능 워커 3대, 기본 StorageClass(동적 프로비저닝, 1Gi RWO 볼륨 3개), 네임스페이스 생성·Helm 배포·Pod exec·eviction 권한, Helm 3, kubectl, Python 3, Bash가 필요하다. 별도 외부 포트나 객체 저장소는 쓰지 않는다. kind에서는 [부록의 세 워커 전환 절차](../../docs/kind.md#세-워커-클러스터로-전환하기)를 따라 제어면 하나와 서로 다른 hostname의 워커 세 대가 모두 Ready인지 확인한다. 이 절차는 4 CPU·8GiB Colima VM에 제어면과 워커 세 대를 함께 띄워 실행했다.
 
 ```bash
 set -euo pipefail
@@ -15,6 +15,30 @@ base=examples/rolling-maintenance
 mkdir -p .local
 out=$(mktemp -d "$PWD/.local/rolling-maintenance.XXXXXXXX")
 printf '%s\n' "$ctx" > "$out/kube-context"
+```
+
+새 kind에는 호스트의 SQL 이미지가 없다. 부록에서 만든 `kind-클러스터이름` 컨텍스트를 선택한 상태에서 노드 플랫폼에 맞게 클라이언트를 빌드하고 서버 이미지와 함께 모든 노드에 적재한다. Docker 클라이언트와 엔진은 `docker image save --platform`을 지원하는 API 1.48 이상이어야 한다.
+
+```bash
+lab=${ctx#kind-}
+arch=$(kubectl --context "$ctx" get nodes \
+  -o jsonpath='{.items[0].status.nodeInfo.architecture}')
+platform="linux/$arch"
+export CLIENT_IMAGE=fluss-ops/flink-sql:2.3.0-fluss-1.0.0
+first=examples/first-deployment
+docker build --platform "$platform" -t "$CLIENT_IMAGE" \
+  -f "$first/Dockerfile.flink" "$first"
+docker pull --platform "$platform" apache/fluss:1.0.0
+docker pull --platform "$platform" zookeeper:3.9.2
+docker image save --platform "$platform" -o "$out/images.tar" \
+  "$CLIENT_IMAGE" apache/fluss:1.0.0 zookeeper:3.9.2
+kind load image-archive "$out/images.tar" --name "$lab"
+rm "$out/images.tar"
+```
+
+일반 Kubernetes에서는 위 블록 대신 노드가 가져올 수 있는 SQL 이미지의 전체 주소를 `CLIENT_IMAGE`로 내보낸다. 1장에서 게시한 주소가 `client_image`에 있다면 `export CLIENT_IMAGE="$client_image"`를 실행한다. 두 환경 모두 이미지 준비가 끝난 뒤 아래 배포 명령을 실행한다.
+
+```bash
 k() { kubectl --context "$ctx" -n fluss-roll "$@"; }
 sql() { bash "$base/session.sh" "$out" "$@"; }
 observe() { python3 "$base/observe.py" "$ctx"; }

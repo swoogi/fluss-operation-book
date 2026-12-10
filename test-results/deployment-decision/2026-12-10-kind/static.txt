@@ -1,0 +1,23 @@
+NAME                              STATUS   ROLES           AGE    VERSION   ZONE
+fluss-diag-192347-control-plane   Ready    control-plane   111s   v1.36.4
+pod=static claim=static pv=volume-audit-48408-local class=<none>
+{"required":{"nodeSelectorTerms":[{"matchExpressions":[{"key":"kubernetes.io/hostname","operator":"In","values":["fluss-diag-192347-control-plane"]}]}]}}
+Name:              volume-audit-48408-local
+Labels:            <none>
+Annotations:       pv.kubernetes.io/bound-by-controller: yes
+Finalizers:        [kubernetes.io/pv-protection]
+StorageClass:
+Status:            Bound
+Claim:             volume-audit-48408/static
+Reclaim Policy:    Retain
+Access Modes:      RWO
+VolumeMode:        Filesystem
+Capacity:          1Mi
+Node Affinity:
+  Required Terms:
+    Term 0:        kubernetes.io/hostname in [fluss-diag-192347-control-plane]
+Message:
+Source:
+    Type:  LocalVolume (a persistent volume backed by local storage on a node)
+    Path:  /tmp
+Events:    <none>

@@ -1,0 +1,4 @@
+using docker due to KIND_EXPERIMENTAL_PROVIDER
+Deleting cluster "fluss-paste8-192824" ...
+Deleted nodes: ["fluss-paste8-192824-control-plane" "fluss-paste8-192824-worker" "fluss-paste8-192824-worker3" "fluss-paste8-192824-worker2"]
+Remaining cluster containers: 0

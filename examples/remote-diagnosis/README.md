@@ -4,7 +4,7 @@
 
 ## 전용 클러스터와 이미지
 
-[부록의 작은 kind 구성](../../docs/kind.md), Docker, Bash, kubectl, Helm 3, Python 3.9 이상과 기본 StorageClass가 필요하다. 단일 노드, 내부 Service, RustFS용 1Gi PVC를 사용한다. 본문의 실행 기록은 3 CPU·5GiB Colima VM에서 얻었다. 기존 클러스터에서 장애를 실행하려면 실습 전용 클러스터인지 확인한다. 저장소 루트의 같은 Bash에서 아래 명령으로 [3장의 reader 이미지](../rustfs/README.md)를 빌드하고 노드에 적재한다.
+[부록의 작은 kind 구성](../../docs/kind.md), Docker, Bash, kubectl, Helm 3, Python 3.9 이상과 기본 StorageClass가 필요하다. 단일 노드, 내부 Service, RustFS용 1Gi PVC를 사용한다. 새 터미널 복구를 포함한 본문 실행은 4 CPU·8GiB Colima VM에서, 이전 정상·차단·복구 실행은 3 CPU·5GiB VM에서 확인했다. 기존 클러스터에서 장애를 실행하려면 실습 전용 클러스터인지 확인한다. 저장소 루트의 같은 Bash에서 아래 명령으로 [3장의 reader 이미지](../rustfs/README.md)를 빌드하고 노드에 적재한다.
 
 ```bash
 set -euo pipefail
@@ -15,6 +15,7 @@ out=$(mktemp -d "$PWD/.local/remote-diagnosis.XXXXXXXX")
 lab=fluss-diag-$(date +%H%M%S)
 export KUBECONFIG="$out/kubeconfig"
 ctx=kind-$lab
+printf '실행 디렉터리 %s\n실습 클러스터 %s\n' "$out" "$lab"
 kind create cluster --name "$lab" --config examples/kind/small.yaml \
   --image kindest/node:v1.36.4 --kubeconfig "$KUBECONFIG" --wait 180s
 export REMOTE_SQL_IMAGE=fluss-ops/remote-sql:2.3.0-fluss-1.0.0
@@ -59,17 +60,54 @@ probe before recent
   cat "$out/incident-history/download-error.txt"
   bash "$base/observe-route.sh" "$out" | tee "$out/route-incident.txt"
 )
-bash "$base/observe-route.sh" "$out" | tee "$out/route-restored.txt"
-probe after history
-probe after recent
-python3 "$base/verify.py" "$out"
 ```
 
 과거 쿼리의 다운로드 예외에서 테이블 ID·Fluss 버킷 0·세그먼트 파일명, `getFileStatus`가 조회한 S3 객체, 데이터 endpoint의 연결 오류를 함께 확인한다. S3 버킷은 `fluss`이고 해당 객체 키는 기준 표본 `storage.txt`의 원격 목록에 있어야 한다. 이 예외를 수집하면 해당 Pod의 SQL 프로세스를 종료한다. 종료 코드만으로 오류의 원인을 판정하지 않는다. 최근 조회는 중단 중에도 기준 표본의 같은 offset·ID 쌍을 모두 반환해야 한다. 관리용 rustfs와 데이터용 rustfs-data의 준비된 주소 수, rc의 버킷 목록, reader의 오류 주소를 함께 읽는다. 복구 뒤에는 두 범위가 모두 기준값과 같아야 한다.
 
-단계가 실패하면 SQL Client 출력과 해당 단계 디렉터리를 보존한다. 서비스가 여전히 중단되어 있으면 기록한 실습 환경에서 `bash "$shared/storage-access.sh" online "$out"`으로 복구한다. 동일한 이름의 단계 디렉터리는 덮어쓰지 않는다. 인증 오류·토큰 발급 실패·다른 DNS 장애는 별도의 원인을 조사한다.
+단계가 실패하면 SQL Client 출력과 해당 단계 디렉터리를 보존한다. 같은 이름의 단계 디렉터리는 덮어쓰지 않는다.
+
+## 새 터미널에서 복구
+
+위 서브셸이 정상 종료되면 selector는 이미 복원된다. 같은 터미널에서는 다음 절의 조회로 진행한다. 원래 터미널이 끊겼다면 새 Bash에서 저장소 루트로 이동한다. 목록에서 처음에 만든 클러스터 이름과 일치하는 컨텍스트를 찾는다. 복구 요청은 해당 실행의 kubeconfig로 Kubernetes API에 직접 보낸다.
+
+```bash
+grep -H '^kind-fluss-diag-' .local/remote-diagnosis.*/kube-context
+```
+
+예를 들어 선택한 실습이 `fluss-diag-123456`이면 파일 내용은 `kind-fluss-diag-123456`이다. 아래 첫 줄을 그 파일이 있는 실제 디렉터리로 바꾼다. 복구 스크립트는 실습 네임스페이스 UID가 기록과 일치할 때만 데이터용 Service를 수정하고 준비 주소가 생길 때까지 최대 40초 기다린다. 이미 복원됐다면 같은 명령이 현재 주소를 반환한다.
+
+```bash
+out="$PWD/.local/remote-diagnosis.XXXXXXXX"
+export KUBECONFIG="$out/kubeconfig"
+ctx=$(cat "$out/kube-context")
+lab=${ctx#kind-}
+base=examples/remote-diagnosis
+shared=examples/rustfs
+probe() { python3 "$base/probe.py" "$out" "$@"; }
+bash "$shared/storage-access.sh" online "$out"
+```
+
+전용 reader 이미지에 다른 태그를 사용했다면 처음 사용한 `REMOTE_SQL_IMAGE`도 다시 export한다.
+
+## 복구 후 조회
+
+데이터용 Service와 관리용 Service에 같은 준비 주소가 있는지 확인한다. 두 조회는 새 reader에서 기준 표본의 같은 offset·ID 쌍을 대조한다.
+
+```bash
+bash "$base/observe-route.sh" "$out" | tee "$out/route-restored.txt"
+probe after history
+probe after recent
+```
+
+장애 중의 SQL 표본 둘과 경로 기록까지 수집했으면 전체 판정을 실행한다. 중단으로 표본이 빠졌다면 복구 조회 결과와 누락된 단계를 따로 남긴다. 이미 시작한 단계의 결과 디렉터리는 재사용할 수 없으므로 이전 표본을 보존한다.
+
+```bash
+python3 "$base/verify.py" "$out"
+```
 
 ## 정리
+
+새 터미널에서는 부록에서 사용한 Docker 엔진을 다시 선택한다. 예를 들어 macOS 기본 Colima 프로필을 썼다면 `export DOCKER_CONTEXT=colima` 후 `kind get clusters`에 `$lab`이 있는지 확인한다.
 
 ```bash
 kubectl --context "$ctx" -n fluss-remote logs tablet-server-0 > "$out/tablet.log"
@@ -78,4 +116,4 @@ bash "$shared/cleanup.sh" "$out"
 kind delete cluster --name "$lab" --kubeconfig "$KUBECONFIG"
 ```
 
-호스트의 SQL 출력·관찰 파일은 보존된다. [독립 reader 7개의 판정 결과](../../test-results/remote-diagnosis/2026-12-09-kind-editorial/check.txt) · [실행 조건과 실패 대조](../../test-results/late-editorial-2026-12-09.md)
+호스트의 SQL 출력·관찰 파일은 보존된다. [독립 reader 7개의 판정 결과](../../test-results/remote-diagnosis/2026-12-10-kind-fresh-shell/check.txt) · [새 터미널 복구 기록](../../test-results/remote-diagnosis/2026-12-10-kind-fresh-shell/README.md)

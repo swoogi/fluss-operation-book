@@ -1,0 +1,8 @@
+Docker 28.4.0
+kind v0.33.0 go1.26.7 darwin/arm64
+v3.22.2+g408a021
+Client Version: v1.36.4
+Kustomize Version: v5.8.1
+Server Version: v1.36.4
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+javac 27.0.1.1

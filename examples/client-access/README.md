@@ -4,7 +4,15 @@
 
 ## 시작과 정리 범위
 
-Bash, Python 3, kubectl, Helm 3, Kubernetes 컨텍스트가 필요하다. [1장 이미지](../first-deployment/README.md)의 Flink SQL 클라이언트와 Fluss 1.0.0, ZooKeeper 3.9.2 이미지를 노드가 사용할 수 있게 한다. kind에서는 4장 [노드 플랫폼용 이미지 적재](../worker-placement/README.md) 절차에 따라 로컬 SQL 이미지를 전용 클러스터에 적재한다. 일반 클러스터에서는 레지스트리에 있는 클라이언트 이미지 주소를 `CLIENT_IMAGE` 환경 변수에 지정한다.
+Bash, Python 3, kubectl, Helm 3, Kubernetes 컨텍스트가 필요하다. [1장 이미지](../first-deployment/README.md)의 Flink SQL 클라이언트와 Fluss 1.0.0, ZooKeeper 3.9.2 이미지를 노드가 사용할 수 있게 한다.
+
+일반 Kubernetes에서는 1장에서 레지스트리에 게시한 이미지의 전체 주소를 설치기에 전달한다. 새 Bash를 열었다면 먼저 `client_image`에 그 주소를 대입한다. 같은 셸에서 이어서 실행하면 1장에서 정한 값을 그대로 쓸 수 있다.
+
+```bash
+export CLIENT_IMAGE="${client_image:?게시한 이미지 주소를 client_image에 지정하세요}"
+```
+
+로컬 kind에서는 1장의 이미지 적재 절차로 이번 클러스터의 모든 노드에 이미지를 넣고 `export CLIENT_IMAGE=fluss-ops/flink-sql:2.3.0-fluss-1.0.0`으로 적재한 태그를 지정한다.
 
 저장소 루트에서 같은 Bash 세션을 사용한다. 이 장의 전용 네임스페이스는 `fluss-access`다. 비어 있는 새 환경에서 시작하며 실습 종료 시 네임스페이스 안의 Secret, 데이터, Pod를 삭제한다. 준비 도구는 기존 네임스페이스가 있으면 중지한다. 실행 로그에는 비밀번호를 출력하지 않도록 SQL 밖에서 JAAS 파일을 읽는다. 원본 서버·클라이언트 로그는 개인 작업 디렉터리에 보존한다.
 

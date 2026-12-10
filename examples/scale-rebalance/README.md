@@ -88,17 +88,16 @@ sql read | tee "$out/read-registered.txt"
 
 ## 복제본을 재배치한다
 
-아래 호출은 복제본 분산을 우선하고 이어서 리더 분산을 요청한다. Fluss는 비동기로 작업을 수행하며 호출이 작업 ID를 반환한다. ID는 **출력 행**에서 복사한다.
+아래 호출은 복제본 분산을 우선하고 이어서 리더 분산을 요청한다. Fluss는 비동기로 작업을 수행하며 호출이 작업 ID를 반환한다. 같은 Bash에서 아래 블록을 붙여 넣으면 요청 결과를 저장하고 그 ID로 완료를 확인한다.
 
 ```bash
-window mark rebalance-request
-sql rebalance | tee "$out/rebalance.txt"
-read -r id
-sql wait-status "$id" | tee "$out/status.txt"
-window mark completed
+window mark rebalance-request &&
+  sql rebalance | tee "$out/rebalance.txt" &&
+  sql wait-status | tee "$out/status.txt" &&
+  window mark completed
 ```
 
-`wait-status`는 입력한 ID를 이번 요청의 `rebalance.txt` 결과 행과 대조한다. 이어 같은 ID를 `list_rebalance`로 조회해 상태가 `NOT_STARTED`·`REBALANCING`이면 다시 읽는다. 5분 안에 같은 ID의 `COMPLETED`를 확인하고 종료 코드 0을 반환한 경우에만 다음 블록을 실행한다. ID 불일치나 빈 응답이면 원래 ID를 확인한다. 작업이 하나도 없는 배포에서는 `Empty set`이 돌아왔다. 이미 작업이 있는 배포에 다른 ID를 직접 조회하자 현재 ID를 포함한 서버 오류가 돌아왔다. `FAILED`·`CANCELED`, 조회 오류나 기한 초과이면 현재 배치와 CoordinatorServer 로그를 보존하고 멈춘다. 상태를 한 번만 읽을 때는 `sql status "$id"`를 사용한다.
+`wait-status`는 이번 요청의 `rebalance.txt`에서 작업 ID를 정확히 한 행 읽는다. ID가 없거나 두 행 이상이면 실패한다. 이어 같은 ID를 `list_rebalance`로 조회해 상태가 `NOT_STARTED`·`REBALANCING`이면 다시 읽는다. 5분 안에 같은 ID의 `COMPLETED`를 확인하고 종료 코드 0을 반환한 경우에만 다음 블록을 실행한다. ID 불일치나 빈 응답이면 원래 ID를 확인한다. 작업이 하나도 없는 배포에서는 `Empty set`이 돌아왔다. 이미 작업이 있는 배포에 다른 ID를 직접 조회하자 현재 ID를 포함한 서버 오류가 돌아왔다. `FAILED`·`CANCELED`, 조회 오류나 기한 초과이면 현재 배치와 CoordinatorServer 로그를 보존하고 멈춘다. 맨 처음 설정한 `pipefail`과 이 블록의 `&&` 때문에 조회가 실패하면 완료 시각도 기록하지 않는다. 상태를 한 번만 읽을 때는 `sql status 작업ID`에 실제 ID를 지정한다. [새 kind에서 블록을 붙여 넣은 결과와 실패 판정](../../test-results/scale-rebalance/2026-12-10-kind-paste.md)
 
 ```bash
 observe | tee "$out/placement-after.json"
@@ -122,7 +121,7 @@ window report
 
 클라이언트 실행 시간의 상한은 20분이다. 단계 검사가 실패해 실습을 중단할 때도 `stop`으로 먼저 기록을 회수한다. 이 명령은 쓰기를 멈추고 읽기를 3초 더 유지하며 프로세스 종료를 최대 30초 기다린다. 실행 디렉터리의 `probe.tsv`에 쓰기 시도·응답, poll, 행의 ID·버킷·offset·값이 남는다. `verify`는 새 SQL 세션에서 최대 150초 동안 probe 행을 읽고 성공 응답을 받은 ID의 값과 출현 횟수, 지속 조회 결과를 대조한다. `report`는 단계별 요청과 실제 서버 작업 시각을 확인하는 데 쓴다. 쓰기 요청의 확인 응답까지 걸린 시간과 같은 행이 읽기 클라이언트에 도착하기까지의 시간은 별도로 해석한다. 응답이 늦거나 시간 초과가 난 ID는 재입력에 앞서 원래 요청과 읽은 결과를 대조한다.
 
-이번 kind 실행에서는 208번의 쓰기가 모두 성공했고 poll 1,407회에서 오류는 없었다. 지속 조회와 새 SQL 세션에서 208개 ID와 값을 각각 한 번씩 읽었다. 증설 전 마지막 5초의 최대 쓰기 응답은 416ms, 행 수신은 418ms였고 재배치 명령 구간에는 각각 436ms, 878ms였다. 서버 로그의 이동 구간 732ms 안에 시작한 쓰기는 한 건이었다. 이 쓰기의 대상인 버킷 4는 이미 이동을 마쳤고 당시 재배치 중이던 버킷은 2였다. [구간별 요청 수·지연과 배치 기록](../../test-results/scale-rebalance/2026-12-09-kind-live.md)
+12월 9일 지연 측정에서는 208번의 쓰기가 모두 성공했고 poll 1,407회에서 오류는 없었다. 지속 조회와 새 SQL 세션에서 208개 ID와 값을 각각 한 번씩 읽었다. 증설 전 마지막 5초의 최대 쓰기 응답은 416ms, 행 수신은 418ms였고 재배치 명령 구간에는 각각 436ms, 878ms였다. 서버 로그의 이동 구간 732ms 안에 시작한 쓰기는 한 건이었다. 이 쓰기의 대상인 버킷 4는 이미 이동을 마쳤고 당시 재배치 중이던 버킷은 2였다. [구간별 요청 수·지연과 배치 기록](../../test-results/scale-rebalance/2026-12-09-kind-live.md)
 
 ## 다음 서버를 추가하기 전
 

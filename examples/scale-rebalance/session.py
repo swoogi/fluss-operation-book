@@ -48,6 +48,16 @@ if not uid or current != uid:
     sys.exit("실행 기록과 네임스페이스 UID를 확인하세요.")
 sql = (base.parent / "steady-state/sql/connect.sql").read_text()
 sql += "\nSET 'table.display.max-column-width' = '150';\n"
+if args.action == "wait-status":
+    submitted = (args.directory / "rebalance.txt").read_text()
+    rows = re.findall(r"^\|[ \t]*([A-Za-z0-9_:-]+)[ \t]*\|$", submitted, re.M)
+    ids = [value for value in rows if value != "result"]
+    if len(ids) != 1:
+        sys.exit("rebalance.txt에서 작업 ID 결과 행을 정확히 하나 확인해야 합니다.")
+    if args.rebalance_id is not None and args.rebalance_id != ids[0]:
+        sys.exit("입력한 ID가 이번 rebalance 결과 행의 ID와 다릅니다.")
+    args.rebalance_id = ids[0]
+
 if args.action in {"status", "wait-status"}:
     if not re.fullmatch(r"[A-Za-z0-9_:-]+", args.rebalance_id or ""):
         parser.error("status에 실제 rebalance ID를 지정하세요.")
@@ -60,12 +70,6 @@ else:
 if args.action not in {"status", "wait-status"}:
     run_session(k, sql, 175)
     sys.exit(0)
-
-if args.action == "wait-status":
-    submitted = (args.directory / "rebalance.txt").read_text()
-    submitted_id = re.findall(r"^\|\s*([A-Za-z0-9_:-]+)\s*\|$", submitted, re.M)
-    if [value for value in submitted_id if value != "result"] != [args.rebalance_id]:
-        sys.exit("입력한 ID가 이번 rebalance 결과 행의 ID와 다릅니다.")
 
 while (remaining := deadline - time.monotonic()) > 0:
     output = run_session(k, sql, min(175, remaining))

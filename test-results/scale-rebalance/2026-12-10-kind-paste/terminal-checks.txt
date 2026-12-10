@@ -1,0 +1,13 @@
+RC=0 RESULT_PREP_END
+rebalance_id=f519e027-9d40-4268-9394-6a18cb70beee status=COMPLETED
+RC=0 RESULT_PASTE_END
+RC=0 RESULT_AFTER_END
+RC=0 RESULT_RECHECK_END
+empty: nonzero; no completed mark
+ambiguous: nonzero; no completed mark
+mismatch: nonzero; no completed mark
+unknown: nonzero; no completed mark
+RC=0 RESULT_NEGATIVE_END
+namespace/fluss-scale condition met
+fluss-scale 네임스페이스 정리 완료
+RC=0 RESULT_CLEANUP_END

@@ -26,14 +26,35 @@ kubectl --context "$ctx" create namespace "$ns" -o jsonpath='{.metadata.uid}' \
 
 ## 단일 ZooKeeper와 Fluss 배포
 
-차트 밖에서 ZooKeeper 서버와 `zk-zookeeper` Service를 먼저 배포한다. 공식 차트의 기본 ZooKeeper 주소에는 이 서비스 이름과 릴리스 네임스페이스가 쓰인다. 아래 첫 대기 명령이 성공한 뒤 Helm을 실행한다.
+차트 밖에서 ZooKeeper 서버와 `zk-zookeeper` Service를 먼저 배포한다. 공식 차트의 기본 ZooKeeper 주소에는 이 서비스 이름과 릴리스 네임스페이스가 쓰인다. ZooKeeper Pod가 준비되면 검색 목록에서 `$ns.svc.` 다음의 DNS 도메인을 확인한다.
 
 ```bash
 k apply -f "$base/zookeeper.yaml"
 k rollout status deployment/zk-zookeeper --timeout=120s
-helm install fluss fluss --repo https://downloads.apache.org/fluss/helm-chart \
-  --version 1.0.0 --kube-context "$ctx" --namespace "$ns" \
-  -f examples/helm/values-small.yaml --wait --timeout 4m
+k exec deploy/zk-zookeeper -- cat /etc/resolv.conf
+```
+
+아래 `domain`을 방금 확인한 값으로 설정한다. 다른 도메인을 쓰는 클러스터에서는 예제의 Helm 후처리기가 이 실습의 ZooKeeper 주소와 두 서버의 광고 주소를 함께 바꾼다. 설치할 매니페스트를 먼저 렌더링해 세 주소의 도메인을 확인한다.
+
+```bash
+domain=cluster.local
+repo=https://downloads.apache.org/fluss/helm-chart
+chart=(fluss --repo "$repo" --version 1.0.0)
+opts=(-n "$ns" -f examples/helm/values-small.yaml)
+if [[ $domain != cluster.local ]]; then
+  opts+=(--post-renderer "$base/cluster-domain.sh")
+  opts+=(--post-renderer-args "$ns" --post-renderer-args "$domain")
+fi
+helm template fluss "${chart[@]}" "${opts[@]}" > "$run_dir/rendered.yaml"
+grep -E 'zookeeper.address:|ADVERTISED_LISTENERS="CLIENT' \
+  "$run_dir/rendered.yaml"
+```
+
+전용 ZooKeeper의 주소는 `zk-zookeeper.$ns.svc.$domain:2181`로 끝나고 각 서버의 CLIENT 주소는 같은 도메인의 9124 포트를 사용해야 한다. 세 줄을 대조했으면 같은 옵션으로 릴리스를 설치한다. 후처리기는 이번 릴리스에 적용되므로 업그레이드할 때도 같은 옵션을 지정한다. 이후 실습에서 새로 설치하는 릴리스는 기본 도메인 `cluster.local`을 사용한다. 다른 도메인에서는 새 릴리스에도 해당 네임스페이스와 도메인을 지정해 렌더링한 주소를 다시 확인한다.
+
+```bash
+helm install fluss "${chart[@]}" "${opts[@]}" \
+  --kube-context "$ctx" --wait --timeout 4m
 k get sts,pods,svc | tee "$run_dir/resources.txt"
 ```
 
@@ -51,9 +72,10 @@ docker build -t "$client_image" -f "$base/Dockerfile.flink" "$base"
 docker push "$client_image"
 ```
 
-로컬 kind에 재현하는 경우에는 위 레지스트리 단계 대신 로컬 이미지를 해당 클러스터에 적재한다. `lab`에는 직접 준비한 kind 클러스터 이름을 지정한다. ZooKeeper와 Fluss 공개 이미지는 Kubernetes에서 가져온다. 아래 `docker save --platform`은 Docker API 1.48 이상에서 지원한다. `docker version`에서 클라이언트와 엔진의 API 버전을 확인한다. [Docker image save](https://docs.docker.com/reference/cli/docker/image/save/#save-a-specific-platform---platform)
+로컬 kind에 재현하는 경우에는 위 레지스트리 단계 대신 로컬 이미지를 해당 클러스터에 적재한다. `lab`에는 직접 준비한 kind 클러스터 이름을 지정한다. ZooKeeper와 Fluss 공개 이미지는 Kubernetes에서 가져온다. 부록의 기본 컨텍스트 이름은 `kind-클러스터이름`이다. 아래 `docker save --platform`은 Docker API 1.48 이상에서 지원한다. `docker version`에서 클라이언트와 엔진의 API 버전을 확인한다. [Docker image save](https://docs.docker.com/reference/cli/docker/image/save/#save-a-specific-platform---platform)
 
 ```bash
+lab=${ctx#kind-}
 client_image=fluss-ops/flink-sql:2.3.0-fluss-1.0.0
 docker build -t "$client_image" -f "$base/Dockerfile.flink" "$base"
 arch=$(kubectl --context "$ctx" get nodes \

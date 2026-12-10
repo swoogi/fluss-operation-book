@@ -7,7 +7,10 @@ ns=fluss-remote
 k=(kubectl --context "$ctx" -n "$ns" --request-timeout=10s)
 expected=$(cat "$out/namespace-uid")
 actual=$("${k[@]}" get namespace "$ns" -o jsonpath='{.metadata.uid}')
-[[ -n "$expected" && "$expected" == "$actual" ]]
+if [[ -z "$expected" || "$expected" != "$actual" ]]; then
+  echo "실행 기록의 네임스페이스 UID가 현재 대상과 다릅니다: $ctx/$ns" >&2
+  exit 1
+fi
 case "$mode" in
   offline)
     "${k[@]}" patch svc rustfs-data --type=merge \

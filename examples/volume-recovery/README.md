@@ -110,6 +110,18 @@ python3 "$base/check.py" "$out"
 
 `lose`는 kind 전용 이름과 실제 클러스터 UID, 전용 네임스페이스 UID를 확인한다. 대상 Pod가 없고 복제본 두 개가 동기화된 상태에서 최초 PVC·PV UID, PV의 claimRef와 회수 정책을 확인하고 PVC UID를 삭제 선행 조건으로 전달한다. `restore`는 기존 PVC와 PV가 모두 사라진 것을 확인한 뒤 다시 3대로 늘린다. 삭제 대기 실패 시 PV finalizer와 프로비저너 이벤트를 확인한다. 복구를 기다리는 도구와 마지막 검증기는 새 Ready Pod의 `data` 볼륨이 대상 PVC 이름을 참조하고, Bound PVC가 지정한 PV의 `claimRef.uid`가 해당 PVC의 새 UID와 일치하는지 확인한다. 이전 표본과 비교해 Pod·PVC·PV UID와 PV 이름이 바뀌어야 한다. `Pending`이면 워커 배치와 새 PVC 바인딩을, Pod가 실행됐지만 ISR이 그대로면 서버 등록과 해당 버킷의 복제 로그를 점검한다.
 
+## 운영 후보의 볼륨 조회 (14장)
+
+바인딩을 확인할 TabletServer Pod를 고른다. 12장의 복구 직후라면 다음 명령으로 각 복제본이 사용하는 데이터 PVC·PV, 워커의 존과 PV의 노드 제약을 읽는다.
+
+```bash
+for pod in tablet-server-{0,1,2}; do
+  bash examples/volume-recovery/inspect-replica-volume.sh "$ctx" fluss-volume "$pod"
+done
+```
+
+운영 후보에서는 컨텍스트와 네임스페이스·Pod 이름을 해당 환경 값으로 바꾼다. 클래스가 있으면 해당 StorageClass의 프로비저너와 바인딩 모드가 나온다. 클래스가 없는 정적 PV는 상세 출력의 `Source`와 `Node Affinity`를 기록한다. CSI 볼륨은 `Driver`도 확인한다.
+
 ## 정리
 
 ```bash
