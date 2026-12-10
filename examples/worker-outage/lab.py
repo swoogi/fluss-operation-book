@@ -5,9 +5,13 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 
 BASE = Path(__file__).resolve().parent
+sys.path.insert(0, str(BASE.parent))
+from sql_result import parse_sql_table
+
 NS = "fluss-outage"
 
 
@@ -34,10 +38,12 @@ def checked_rows(output, requests, label):
             confirmed.add(event_id)
     else:
         raise ValueError(f"{label}: 조회 시작 기록 없음")
-    rows = re.findall(r"^\|\s*(\d+)\s*\|\s*([^|\r\n]+?)\s*\|[ \t]*$", output, re.M)
-    count = re.search(r"^(\d+) rows? in set", output, re.M)
-    if "[ERROR]" in output or not count or int(count[1]) != len(rows):
-        raise ValueError(f"{label}: SQL 결과가 불완전합니다")
+    try:
+        rows = parse_sql_table(output, ("event_id", "note"), label)
+    except SystemExit as error:
+        raise ValueError(str(error)) from error
+    if any(not event_id.isdecimal() for event_id, _ in rows):
+        raise ValueError(f"{label}: 숫자 이벤트 ID가 필요합니다")
     counts = Counter(int(event_id) for event_id, _ in rows)
     if confirmed - counts.keys() or counts.keys() - attempted.keys():
         raise ValueError(f"{label}: 누락된 완료 ID 또는 시도하지 않은 ID")

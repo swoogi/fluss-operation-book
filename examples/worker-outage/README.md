@@ -111,7 +111,7 @@ python3 "$base/observe.py" "$out" --wait-restored
 python3 "$base/exercise.py" "$out" --finish-restored
 ```
 
-기본 또는 재개 경로의 마지막 읽기가 끝나면 다음을 실행한다.
+기본 또는 재개 경로의 마지막 읽기가 끝나면 다음을 실행한다. 판정기는 SQL 표의 열 이름, 모든 행과 완료 건수를 확인한 뒤 각 행을 요청 장부와 대조한다. 첫 데이터 행부터 저장한 발췌에는 열 이름이 없어 판정할 수 없다.
 
 ```bash
 python3 "$base/check.py" "$out"
@@ -122,17 +122,16 @@ k get pods,sts,pvc -o wide | tee "$out/objects-after.txt"
 
 ## 로그 보존과 정리
 
+새 Bash에서는 먼저 원래 실행 디렉터리를 `out`에 지정한다. 워커가 아직 멈춰 있으면 앞의 `--restore-only` 절차로 복귀시킨다. 다음 명령은 네 Pod의 로그를 한 번씩 조회한다.
+
 ```bash
-logs=$(mktemp -d "$out/pod-logs.XXXXXXXX")
-for pod in coordinator-server-0 tablet-server-{0,1,2}; do
-  if ! kubectl --context "$ctx" -n fluss-outage logs "$pod" \
-      --request-timeout=15s > "$logs/$pod.log" 2> "$logs/$pod.err"; then
-    printf '로그 수집 실패: %s (오류: %s)\n' "$pod" "$logs/$pod.err" >&2
-  fi
-done
+export KUBECONFIG="$out/kubeconfig"
+ctx=$(cat "$out/kube-context")
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-outage "$out" \
+  coordinator-server-0 tablet-server-{0,1,2}
 ```
 
-정리를 결정했다면 별도 블록을 실행한다. 워커가 아직 멈춰 있다면 위의 --restore-only 절차로 먼저 복귀시킨다. 마지막 SQL이나 일부 Pod의 로그를 받지 못했어도 실행할 수 있다. 새 셸에서는 앞서 기록한 실행 디렉터리를 지정하고 그 안의 kubeconfig와 클러스터 이름을 사용한다.
+한 Pod라도 수집에 실패하면 종료 코드는 1이다. 출력된 디렉터리에서 성공한 Pod의 `.log`와 실패한 Pod의 `.err`·`.partial`을 확인한다. 수집 오류를 해소하고 같은 블록을 다시 실행하면 첫 시도 파일과 재시도 파일이 서로 다른 디렉터리에 남는다. 필요한 기록을 확보했거나 누락 사유를 남기고 실습을 끝내기로 결정하면 다음 삭제 블록을 실행한다.
 
 ```bash
 base=examples/worker-outage

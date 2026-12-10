@@ -1,0 +1,17 @@
+partial collection exit=1; namespace UID still matches
+first attempt pod-logs.hwEReho6
+completed logs=4
+error: error from server (NotFound): pods "absent-collection-probe" not found in namespace "fluss-outage"
+retry pod-logs.2nVkISgB exit=0; completed logs=4
+./absent-collection-probe.err: OK
+./absent-collection-probe.partial: OK
+./coordinator-server-0.err: OK
+./coordinator-server-0.log: OK
+./tablet-server-0.err: OK
+./tablet-server-0.log: OK
+./tablet-server-1.err: OK
+./tablet-server-1.log: OK
+./tablet-server-2.err: OK
+./tablet-server-2.log: OK
+first-attempt files intact; namespace still exists before explicit cleanup
+explicit cleanup exit=0; remaining cluster nodes=0

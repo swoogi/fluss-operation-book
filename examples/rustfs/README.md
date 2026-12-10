@@ -84,7 +84,7 @@ bash "$base/wait-storage.sh" "$out"
 
 ## 새 reader로 읽고 접근 장애 대조
 
-[조회 SQL](sql/read.sql)은 가장 이른 offset부터 시작해 유한 배치로 읽는다. 매 호출마다 별도 SQL Client Pod 안에서 로컬 Flink 작업이 실행된다. 세 reader에는 동일한 [S3A 설정](reader-core-site.xml)을 적용한다. Fluss 1.0.0이 사용하는 Hadoop 3.4.3의 기본값인 AWS 시도 한도 5와 S3A 재시도 한도 7을 실습에서 각각 1과 0으로 낮춰 접근 실패 원인을 제한 시간 안에 관찰한다. 일시적인 오류에도 요청이 더 빨리 실패할 수 있다. 운영값은 장애 허용 시간과 재시도 부하에 맞춰 정한다. [Hadoop 3.4.3 기본 설정](https://github.com/apache/hadoop/blob/rel/release-3.4.3/hadoop-common-project/hadoop-common/src/main/resources/core-default.xml) reader의 임시 파일은 공유하지 않는다. [검증기](verify-read.py)는 40개의 offset·이벤트 ID를 검사하고 입력 식으로 계산한 SHA-256과 결과를 대조한다. 검증 성공 후 해당 Pod를 정리한다.
+[조회 SQL](sql/read.sql)은 가장 이른 offset부터 시작해 유한 배치로 읽는다. 매 호출마다 별도 SQL Client Pod 안에서 로컬 Flink 작업이 실행된다. 세 reader에는 동일한 [S3A 설정](reader-core-site.xml)을 적용한다. Fluss 1.0.0이 사용하는 Hadoop 3.4.3의 기본값인 AWS 시도 한도 5와 S3A 재시도 한도 7을 실습에서 각각 1과 0으로 낮춰 접근 실패 원인을 제한 시간 안에 관찰한다. 일시적인 오류에도 요청이 더 빨리 실패할 수 있다. 운영값은 장애 허용 시간과 재시도 부하에 맞춰 정한다. [Hadoop 3.4.3 기본 설정](https://github.com/apache/hadoop/blob/rel/release-3.4.3/hadoop-common-project/hadoop-common/src/main/resources/core-default.xml) reader의 임시 파일은 공유하지 않는다. [검증기](verify-read.py)는 40개의 offset·이벤트 ID를 검사하고 입력 식으로 계산한 SHA-256과 결과를 대조한다. 결과 표의 모든 행과 SQL 완료 건수가 일치해야 한다. 조회가 성공하면 해당 Pod를 정리한다. 실패하면 출력된 시도별 디렉터리에 `pod-name`과 `errors.log`가 남고, 준비 대기 시간 초과 때는 Pod 상세 정보도 보존한다. 실패 원인을 해결한 뒤 같은 조회 단계를 실행하면 새 Pod를 사용한다. `offline`을 재시도할 때는 아래의 접근 차단·복구 블록을 다시 실행한다.
 
 ```bash
 bash "$base/sql-pod.sh" "$ctx" healthy "$out"

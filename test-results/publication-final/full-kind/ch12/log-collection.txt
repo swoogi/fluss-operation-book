@@ -1,0 +1,15 @@
+partial collection exit=1; namespace UID still matches
+first attempt pod-logs.WOdpsglQ
+completed logs=3
+error: error from server (NotFound): pods "tablet-server-2" not found in namespace "fluss-volume"
+retry pod-logs.fhUPzvJj exit=0; completed logs=4
+./coordinator-server-0.err: OK
+./coordinator-server-0.log: OK
+./tablet-server-0.err: OK
+./tablet-server-0.log: OK
+./tablet-server-1.err: OK
+./tablet-server-1.log: OK
+./tablet-server-2.err: OK
+./tablet-server-2.partial: OK
+first-attempt files intact; namespace still exists before explicit cleanup
+explicit cleanup exit=0; remaining cluster nodes=0

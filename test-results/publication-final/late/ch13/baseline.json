@@ -1,0 +1,67 @@
+{
+  "start_utc": "2026-12-10T12:38:46+00:00",
+  "end_utc": "2026-12-10T12:38:51+00:00",
+  "table_id": 0,
+  "replicas": [
+    0,
+    2
+  ],
+  "leader": 0,
+  "isr": [
+    0,
+    2
+  ],
+  "servers": [
+    {
+      "server_id": 0,
+      "pod": "tablet-server-0",
+      "pod_uid": "aacd8d3e-45da-447c-9219-e0f74d51f872",
+      "worker": "fluss-capacity-213604-worker",
+      "disk_pressure": "False",
+      "claim": "data-tablet-server-0",
+      "pv": "pvc-b542c52b-348c-4652-b98b-86a61c09a952",
+      "filesystem": "/dev/loop0",
+      "total_bytes": 41921536,
+      "used_bytes": 56320,
+      "available_bytes": 40858624,
+      "log_count": 1,
+      "log_bytes": 0,
+      "log_allocated_bytes": 0,
+      "bucket_replica": true
+    },
+    {
+      "server_id": 1,
+      "pod": "tablet-server-1",
+      "pod_uid": "4b1b3743-314c-4a58-bc56-860ab26db8f4",
+      "worker": "fluss-capacity-213604-worker3",
+      "disk_pressure": "False",
+      "claim": "data-tablet-server-1",
+      "pv": "pvc-5beb6d10-513e-4d4a-a79e-fbb15b92c9f6",
+      "filesystem": "/dev/loop2",
+      "total_bytes": 72842240,
+      "used_bytes": 51200,
+      "available_bytes": 71113728,
+      "log_count": 0,
+      "log_bytes": 0,
+      "log_allocated_bytes": 0,
+      "bucket_replica": false
+    },
+    {
+      "server_id": 2,
+      "pod": "tablet-server-2",
+      "pod_uid": "a483ccf8-362f-405f-88c1-d1c17e1d7884",
+      "worker": "fluss-capacity-213604-worker2",
+      "disk_pressure": "False",
+      "claim": "data-tablet-server-2",
+      "pv": "pvc-7ac9d8f3-4e5f-47b9-a150-587b7a00ef19",
+      "filesystem": "/dev/loop1",
+      "total_bytes": 57381888,
+      "used_bytes": 55296,
+      "available_bytes": 55985152,
+      "log_count": 1,
+      "log_bytes": 0,
+      "log_allocated_bytes": 0,
+      "bucket_replica": true
+    }
+  ]
+}

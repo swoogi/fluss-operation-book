@@ -1,0 +1,11 @@
+kind=fluss-capacity-213604 leader=0 pod=tablet-server-0 device=/dev/loop0 started=2026-12-10T12:40:04Z
+before: total_KiB=71135 available_KiB=61483 used_ratio=13.5686%
+예상 사용량 120GiB / 전체 128GiB: 제외
+예상 사용량 120GiB / 전체 160GiB: 시험후보
+filled: total_KiB=71135 available_KiB=7823 used_ratio=89.0026%
+2026-12-10 12:40:06,549 WARN  org.apache.fluss.server.storage.DiskUsageMonitor             [] - TabletServer 0 disk usage reached 89.00% (limit 85.00%); rejecting writes until usage reaches or drops below 80.00%.
+2026-12-10 12:40:10,977 WARN  org.apache.fluss.client.write.Sender                         [] - Get error write response on table bucket TableBucket{tableId=0, bucket=0}, retrying (2147483647 attempts left). Error: DISK_WRITE_LOCKED. Error Message: TabletServer 0 has rejected writes because the data disk usage reached 89.00% (limit: 85.00%). Free up space or scale the cluster.
+2026-12-10 12:40:36,549 INFO  org.apache.fluss.server.storage.DiskUsageMonitor             [] - TabletServer 0 disk usage dropped to 13.57% (recover threshold 80.00%); resuming writes.
+restored: total_KiB=71135 available_KiB=61483 used_ratio=13.5686%
+write 32769: completed after retry
+fresh SQL: 32769 pressure-retry exactly once

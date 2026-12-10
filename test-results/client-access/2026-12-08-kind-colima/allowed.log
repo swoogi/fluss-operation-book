@@ -1,3 +1,5 @@
 | event_id |         note |
++----------+--------------+
 |        1 | access-check |
++----------+--------------+
 1 row in set (4.32 seconds)

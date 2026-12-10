@@ -1,0 +1,12 @@
+cluster=fluss-capacity-preinit-213531
+NAME                                          STATUS   ROLES           AGE   VERSION
+fluss-capacity-preinit-213531-control-plane   Ready    control-plane   22s   v1.36.4
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/coredns   2/2     2            2           20s
+
+NAME                        DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+daemonset.apps/kube-proxy   1         1         1       1            1           kubernetes.io/os=linux   20s
+초기화 전 정리에서 네임스페이스 또는 PV를 발견했습니다.
+unexpected namespace exit=1; still present namespace/fluss-capacity
+150a6ad4a9a9f6b061e80160108294071aa543ca50ebb4efae25040364549701
+no volumes initialized, cleanup returned 0, nodes=0

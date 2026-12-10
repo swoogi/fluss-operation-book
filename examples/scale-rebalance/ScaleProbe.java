@@ -12,8 +12,11 @@ import org.apache.fluss.metadata.TablePath;
 import org.apache.fluss.row.BinaryString;
 import org.apache.fluss.row.GenericRow;
 
+import java.io.BufferedWriter;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -25,14 +28,15 @@ public class ScaleProbe {
     private static final TablePath TABLE = TablePath.of("ops", "scale_events");
     private static final int FIRST_ID = 810000;
 
-    private static synchronized void log(String op, String status, long start, long end,
-            long nanos, int id, int bucket, long offset, String detail) {
-        System.out.printf(Locale.ROOT, "%s\t%s\t%d\t%d\t%.3f\t%d\t%d\t%d\t%s%n",
+    private static synchronized void log(BufferedWriter ledger, String op, String status, long start, long end,
+            long nanos, int id, int bucket, long offset, String detail) throws IOException {
+        ledger.write(String.format(Locale.ROOT, "%s\t%s\t%d\t%d\t%.3f\t%d\t%d\t%d\t%s%n",
                 op, status, start, end, nanos / 1_000_000.0, id, bucket, offset,
-                detail.replaceAll("[\\r\\n\\t]+", " "));
+                detail.replaceAll("[\\r\\n\\t]+", " ")));
+        ledger.flush();
     }
 
-    private static void write(Table table, Path stop) throws Exception {
+    private static void write(Table table, Path stop, BufferedWriter ledger) throws Exception {
         AppendWriter writer = table.newAppend().createWriter();
         for (int id = FIRST_ID; !Files.exists(stop); id++) {
             String note = "probe-" + id;
@@ -48,14 +52,14 @@ public class ScaleProbe {
                 status = failure instanceof TimeoutException ? "timeout" : "error";
                 note = failure.toString();
             }
-            log("write", status, start, System.currentTimeMillis(),
+            log(ledger, "write", status, start, System.currentTimeMillis(),
                     System.nanoTime() - tick, id, -1, -1, note);
             // Each attempt has a new ID, including the attempt after a timeout.
             Thread.sleep(100);
         }
     }
 
-    private static void read(LogScanner scanner, AtomicBoolean finished) throws Exception {
+    private static void read(LogScanner scanner, AtomicBoolean finished, BufferedWriter ledger) throws Exception {
         for (int bucket = 0; bucket < 6; bucket++) {
             scanner.subscribeFromBeginning(bucket);
         }
@@ -70,18 +74,18 @@ public class ScaleProbe {
             try {
                 result = scanner.poll(Duration.ofMillis(100));
             } catch (Exception failure) {
-                log("poll", "error", start, System.currentTimeMillis(), System.nanoTime() - tick,
+                log(ledger, "poll", "error", start, System.currentTimeMillis(), System.nanoTime() - tick,
                         -1, -1, -1, failure.toString());
                 Thread.sleep(100);
                 continue;
             }
             long end = System.currentTimeMillis();
             long elapsed = System.nanoTime() - tick;
-            log("poll", result.isEmpty() ? "empty" : "ok", start, end, elapsed,
+            log(ledger, "poll", result.isEmpty() ? "empty" : "ok", start, end, elapsed,
                     -1, -1, -1, Integer.toString(result.count()));
             for (TableBucket bucket : result.buckets()) {
                 for (ScanRecord record : result.records(bucket)) {
-                    log("row", "ok", start, end, elapsed, record.getRow().getInt(0),
+                    log(ledger, "row", "ok", start, end, elapsed, record.getRow().getInt(0),
                             bucket.getBucket(), record.logOffset(), record.getRow().getString(1).toString());
                 }
             }
@@ -95,20 +99,23 @@ public class ScaleProbe {
         config.set(ConfigOptions.CLIENT_WRITER_ACKS, "all");
         config.set(ConfigOptions.CLIENT_WRITER_BUCKET_NO_KEY_ASSIGNER,
                 ConfigOptions.NoKeyAssigner.ROUND_ROBIN);
-        System.out.println("op\tstatus\tstart_ms\tend_ms\telapsed_ms\tid\tbucket\toffset\tdetail");
         AtomicBoolean finished = new AtomicBoolean();
-        try (Connection connection = ConnectionFactory.createConnection(config);
+        try (BufferedWriter ledger = Files.newBufferedWriter(stop.resolveSibling("events.tsv"),
+                    StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+                Connection connection = ConnectionFactory.createConnection(config);
                 Table readerTable = connection.getTable(TABLE);
                 Table writerTable = connection.getTable(TABLE);
                 LogScanner scanner = readerTable.newScan().createLogScanner()) {
+            ledger.write("op\tstatus\tstart_ms\tend_ms\telapsed_ms\tid\tbucket\toffset\tdetail\n");
+            ledger.flush();
             java.util.concurrent.FutureTask<Void> reads = new java.util.concurrent.FutureTask<>(() -> {
-                read(scanner, finished);
+                read(scanner, finished, ledger);
                 return null;
             });
             Thread reader = new Thread(reads, "scale-reader");
             reader.start();
             try {
-                write(writerTable, stop);
+                write(writerTable, stop, ledger);
             } finally {
                 finished.set(true);
             }

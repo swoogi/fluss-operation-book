@@ -71,7 +71,7 @@ session reader describe 2>&1 | tee "$out/after-describe.log"
 session reader read     2>&1 | tee "$out/after-read.log"
 ```
 
-[회수 SQL](sql/revoke.sql)은 같은 테이블, 같은 reader의 READ만 제거한다. 새 세션에서 DESCRIBE는 유지되고 데이터 조회는 다시 거부되어야 한다. 권한 변경 직후 관찰이 기대와 다르면 관리자가 ACL을 재조회하고 서버 로그에서 반영 시점을 확인한다. 각 단계의 로그를 위 파일명으로 저장했다면 `python3 "$base/verify-results.py" "$out"`로 ACL 목록, 로그인 오류, 두 스키마 조회, 거부 두 건과 허용된 한 행을 함께 확인한다. 이 검사는 데이터를 변경하지 않는다. 별도 권한을 추가하기 전에 접속한 컨텍스트·네임스페이스·카탈로그와 요청 신원을 대조한다.
+[회수 SQL](sql/revoke.sql)은 같은 테이블, 같은 reader의 READ만 제거한다. 새 세션에서 DESCRIBE는 유지되고 데이터 조회는 다시 거부되어야 한다. 권한 변경 직후 관찰이 기대와 다르면 관리자가 ACL을 재조회하고 서버 로그에서 반영 시점을 확인한다. 각 단계의 로그를 위 파일명으로 저장했다면 `python3 "$base/verify-results.py" "$out"`로 ACL 목록, 로그인 오류, 두 스키마 조회, 거부 두 건과 허용된 한 행을 함께 확인한다. 각 성공 표의 열·모든 행·SQL 종료 건수를 읽는다. DESCRIBE에서는 두 열의 순서·자료형·나머지 필드를 모두 대조한다. 이 검사는 데이터를 변경하지 않는다. 별도 권한을 추가하기 전에 접속한 컨텍스트·네임스페이스·카탈로그와 요청 신원을 대조한다.
 
 ```bash
 bash examples/first-deployment/collect-logs.sh "$ctx" fluss-access "$out" \

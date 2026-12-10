@@ -1,0 +1,4 @@
+> )[ERROR] Could not execute SQL statement. Reason:
+Reason: org.apache.fluss.exception.AuthenticationException: Authentication failed: Invalid username or password
+Caused by: java.util.concurrent.ExecutionException: org.apache.fluss.exception.AuthenticationException: Authentication failed: Invalid username or password
+Caused by: org.apache.fluss.exception.AuthenticationException: Authentication failed: Invalid username or password

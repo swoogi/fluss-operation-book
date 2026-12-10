@@ -1,0 +1,81 @@
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+Dec 10, 2026 12:25:18 PM org.jline.utils.Log logr
+WARNING: Unable to create a system terminal, creating a dumb terminal (enable debug logging for more information)
+[34;1m[INFO] Executing SQL from file.[0m
+
+Command history file path: /opt/flink/.flink-sql-history
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> CREATE CATALOG lab WITH (
+>   'type' = 'fluss', 'bootstrap.servers' = 'coordinator-server-hs:9124'
+> )[34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> SELECT _log_offset, seq, CAST(_commit_timestamp AS STRING) AS committed
+> FROM ops.`probe_archive$changelog`
+> /*+ OPTIONS('scan.startup.mode' = 'earliest')+-------------+-----+-------------------------+
+| _log_offset | seq |               committed |
++-------------+-----+-------------------------+
+|           0 |   0 | 2026-12-10 12:21:12.274 |
+|           1 |   1 | 2026-12-10 12:21:12.274 |
+|           2 |   2 | 2026-12-10 12:21:12.274 |
+|           3 |   3 | 2026-12-10 12:21:12.274 |
+|           4 |   4 | 2026-12-10 12:21:12.274 |
+|           5 |   5 | 2026-12-10 12:21:12.274 |
+|           6 |   6 | 2026-12-10 12:21:12.274 |
+|           7 |   7 | 2026-12-10 12:21:12.274 |
+|           8 |   8 | 2026-12-10 12:21:12.274 |
+|           9 |   9 | 2026-12-10 12:21:12.274 |
+|          10 |  10 | 2026-12-10 12:21:15.580 |
+|          11 |  11 | 2026-12-10 12:21:15.580 |
+|          12 |  12 | 2026-12-10 12:21:15.580 |
+|          13 |  13 | 2026-12-10 12:21:15.580 |
+|          14 |  14 | 2026-12-10 12:21:15.580 |
+|          15 |  15 | 2026-12-10 12:21:15.580 |
+|          16 |  16 | 2026-12-10 12:21:15.580 |
+|          17 |  17 | 2026-12-10 12:21:15.580 |
+|          18 |  18 | 2026-12-10 12:21:15.580 |
+|          19 |  19 | 2026-12-10 12:21:15.580 |
+|          20 |  20 | 2026-12-10 12:21:19.206 |
+|          21 |  21 | 2026-12-10 12:21:19.206 |
+|          22 |  22 | 2026-12-10 12:21:19.206 |
+|          23 |  23 | 2026-12-10 12:21:19.206 |
+|          24 |  24 | 2026-12-10 12:21:19.206 |
+|          25 |  25 | 2026-12-10 12:21:19.206 |
+|          26 |  26 | 2026-12-10 12:21:19.206 |
+|          27 |  27 | 2026-12-10 12:21:19.206 |
+|          28 |  28 | 2026-12-10 12:21:19.206 |
+|          29 |  29 | 2026-12-10 12:21:19.206 |
+|          30 |  30 | 2026-12-10 12:21:22.063 |
+|          31 |  31 | 2026-12-10 12:21:22.063 |
+|          32 |  32 | 2026-12-10 12:21:22.063 |
+|          33 |  33 | 2026-12-10 12:21:22.063 |
+|          34 |  34 | 2026-12-10 12:21:22.063 |
+|          35 |  35 | 2026-12-10 12:21:22.063 |
+|          36 |  36 | 2026-12-10 12:21:22.063 |
+|          37 |  37 | 2026-12-10 12:21:22.063 |
+|          38 |  38 | 2026-12-10 12:21:22.063 |
+|          39 |  39 | 2026-12-10 12:21:22.063 |
++-------------+-----+-------------------------+
+40 rows in set (4.94 seconds)
+
+Flink SQL> 
+Shutting down the session...
+done.

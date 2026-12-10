@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import subprocess
 
+from probe_events import read_probe_events
+
 PHASES = ("expand-start", "registered", "rebalance-request", "completed")
 
 
@@ -84,8 +86,7 @@ def report(out):
     phases = {key: int(val) for key, val in csv.reader((out/"phases.tsv").read_text().splitlines(), delimiter="\t")}
     if list(phases) != list(PHASES) or list(phases.values()) != sorted(phases.values()):
         raise ValueError("네 단계의 시각과 순서를 확인하세요.")
-    with (out / "probe.tsv").open() as f:
-        rows = list(csv.DictReader(f, delimiter="\t"))
+    rows = list(read_probe_events(out / "probe.tsv"))
     seen = {}
     for r in rows:
         if r["op"] == "row":

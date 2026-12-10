@@ -17,7 +17,7 @@ lab=fluss-capacity-$(date +%H%M%S)
 printf '%s\n' "$lab" > "$out/kind-name"
 export KUBECONFIG="$out/kubeconfig"
 ctx=kind-$lab
-kind create cluster --name "$lab" --kubeconfig "$KUBECONFIG" \
+bash examples/kind/owned-nodes.sh create "$out" "$lab" \
   --config examples/kind/multi-worker.yaml --image kindest/node:v1.36.4 \
   --wait 180s
 kubectl --context "$ctx" get nodes
@@ -46,7 +46,7 @@ kind load image-archive --name "$lab" --nodes "$nodes" "$out/client.tar"
 
 ## 파일시스템 초기화와 서버 배포
 
-초기화 도구는 Docker kind 이름과 kubectl의 kube-system UID를 대조한다. PV가 없는 전용 클러스터에서 실제 프로비저너 설정이 `/var/local-path-provisioner`를 사용하는지 확인한다. 각 노드의 고정 디렉터리는 비어 있어야 한다. 새 파일에 ext4를 만들고 그 지점에 마운트한다. 각 Docker 노드 컨테이너 ID와 클러스터 UID, 파일시스템과 backing 파일을 대조한 뒤에만 조치·해제를 허용한다. `observe.py`도 Pod의 `df`가 반환한 장치를 해당 워커 초기화 때 저장한 장치와 대조한다. 일부 워커만 초기화됐거나 배포 전에 멈췄으면 동일한 실행 디렉터리로 cleanup.sh를 실행한다. 시작 UID가 기록되기 전의 실패로 초기화된 워커가 하나도 없으면 `kind get clusters`에서 직접 만든 이름을 확인한 뒤 `kind delete cluster --name "$lab" --kubeconfig "$out/kubeconfig"`로 그 클러스터를 정리한다. PV 조회가 권한 문제로 실패하거나 목록에 PV가 남아 있으면 초기화와 해제를 중단한다.
+초기화 도구는 Docker kind 이름과 kubectl의 kube-system UID를 대조한다. PV가 없는 전용 클러스터에서 실제 프로비저너 설정이 `/var/local-path-provisioner`를 사용하는지 확인한다. 각 노드의 고정 디렉터리는 비어 있어야 한다. 새 파일에 ext4를 만들고 그 지점에 마운트한다. 각 Docker 노드 컨테이너 ID와 클러스터 UID, 파일시스템과 backing 파일을 대조한 뒤에만 조치·해제를 허용한다. `observe.py`도 Pod의 `df`가 반환한 장치를 해당 워커 초기화 때 저장한 장치와 대조한다. 일부 워커만 초기화됐거나 배포 전에 멈췄으면 동일한 실행 디렉터리로 cleanup.sh를 실행한다. 처음 생성할 때부터 Docker 엔진과 노드 컨테이너 ID를 기록하므로, 볼륨 초기화 전에 멈춘 경우에도 같은 정리 명령을 사용한다. PV 조회가 권한 문제로 실패하거나 목록에 PV가 남아 있으면 초기화와 해제를 중단한다.
 
 ```bash
 bash "$base/node-volumes.sh" "$out" init
@@ -91,15 +91,19 @@ sql read | tee "$out/read-after.txt"
 python3 "$base/check.py" "$out"
 ```
 
-검증기는 할당된 두 서버의 .log가 두 번 증가했는지, 나머지 워커에 해당 버킷 로그가 없는지, 조치한 서버의 실제 파일시스템 크기와 여유 바이트가 모두 늘었는지 판정한다. 같은 SQL을 새 세션에서 두 번 실행해 ID 1~32,768의 유일성과 각 payload도 대조한다. [실제 수치·실행 기록](../../test-results/capacity-pressure/2026-12-08-kind-colima.md)
+검증기는 할당된 두 서버의 .log가 두 번 증가했는지, 나머지 워커에 해당 버킷 로그가 없는지, 조치한 서버의 실제 파일시스템 크기와 여유 바이트가 모두 늘었는지 판정한다. 같은 SQL을 새 세션에서 두 번 실행해 ID 1~32,768의 유일성과 각 payload도 대조한다. 두 SQL 결과에서 다섯 열로 구성된 집계 행 하나와 완료 행수까지 일치해야 통과한다. [실제 수치·실행 기록](../../test-results/capacity-pressure/2026-12-08-kind-colima.md)
 
 ## 정리
 
 ```bash
 k get pods,pvc,sts -o wide > "$out/objects-after.txt"
-for pod in coordinator-server-0 tablet-server-{0,1,2}; do
-  k logs "$pod" > "$out/$pod.log"
-done
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-capacity "$out" \
+  coordinator-server-0 tablet-server-{0,1,2}
+```
+
+수집 실패가 있으면 오류 파일을 확인하고 다시 수집한다. 필요한 기록을 확보한 뒤 전용 클러스터를 정리한다.
+
+```bash
 bash "$base/cleanup.sh" "$out"
 ```
 

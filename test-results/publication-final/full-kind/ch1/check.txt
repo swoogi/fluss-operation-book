@@ -1,0 +1,1 @@
+first write completed, fresh SQL contains 1 first-write; wrong namespace UID rejected

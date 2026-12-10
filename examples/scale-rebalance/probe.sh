@@ -25,7 +25,7 @@ case "$action" in
       cd "$1"
       (timeout --kill-after=10s 1200s java -Xmx192m --add-opens=java.base/java.nio=ALL-UNNAMED \
         -cp ".:/opt/flink/lib/*" \
-        ScaleProbe "$1/stop" > events.tsv 2> client.log
+        ScaleProbe "$1/stop" > client.log 2>&1
        echo "$?" > exit-code) </dev/null >/dev/null 2>&1 &
     ' sh "$remote"
     # Wait for both a confirmed append and a probe row delivered by the scanner.
@@ -56,13 +56,13 @@ case "$action" in
       done
       exit 1
     ' sh "$remote"; then complete=1; fi
-    in_pod cat "$remote/events.tsv" > "$out/probe.tsv"
     in_pod cat "$remote/client.log" > "$out/probe-client.log"
     if [[ $complete == 1 ]]; then
       in_pod cat "$remote/exit-code" > "$out/probe-exit-code"
     else
       echo incomplete > "$out/probe-exit-code"
     fi
+    in_pod cat "$remote/events.tsv" > "$out/probe.tsv"
     [[ $(cat "$out/probe-exit-code") == 0 ]] ||
       { echo '관찰 도구 종료 상태를 확인하세요. 수집한 파일을 보존합니다.' >&2; exit 1; }
     ;;

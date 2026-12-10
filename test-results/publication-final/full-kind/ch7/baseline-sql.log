@@ -1,0 +1,42 @@
+[34;1m[INFO] Executing SQL from file.[0m
+
+Command history file path: /opt/flink/.flink-sql-history
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> CREATE CATALOG lab WITH (
+>   'type' = 'fluss', 'bootstrap.servers' = 'coordinator-server-hs:9124'
+> )[34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> CREATE TABLE ops.original_events (event_id INT, note STRING)[34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> INSERT INTO ops.original_events VALUES (701, 'before')[34;1m[INFO] Complete execution of the SQL update statement.[0m
+
+Flink SQL> +----------+--------+
+| event_id |   note |
++----------+--------+
+|      701 | before |
++----------+--------+
+1 row in set (3.17 seconds)
+
+Flink SQL> CALL sys.get_cluster_configs('default.bucket.number')+-----------------------+--------------+-----------------------+
+|            config_key | config_value |         config_source |
++-----------------------+--------------+-----------------------+
+| default.bucket.number |            1 | INITIAL_SERVER_CONFIG |
++-----------------------+--------------+-----------------------+
+1 row in set
+
+Flink SQL> 
+Shutting down the session...
+done.

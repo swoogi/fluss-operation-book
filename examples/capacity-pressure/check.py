@@ -1,8 +1,10 @@
 """Compare four saved snapshots and the bounded SQL reads before and after growth."""
 import json
 from pathlib import Path
-import re
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from sql_result import read_sql_table
 
 out = Path(sys.argv[1])
 phases = ["baseline", "batch-1", "batch-2", "grown"]
@@ -50,8 +52,8 @@ for node in by_node[0]:
     print(node, "log_bytes", *sizes, "available_bytes", *free)
 
 for phase in ["before", "after"]:
-    text = (out / f"read-{phase}.txt").read_text()
-    row = r"^\|\s*32768\s*\|\s*32768\s*\|\s*1\s*\|\s*32768\s*\|\s*0\s*\|$"
-    require("[ERROR]" not in text and re.search(row, text, re.M),
-            phase + ": 32768개 고유 ID·예상 payload 필요")
+    rows = read_sql_table(out / f"read-{phase}.txt",
+                          ("rows_seen", "unique_ids", "first_id", "last_id", "bad_payloads"))
+    require(rows == [("32768", "32768", "1", "32768", "0")],
+            phase + ": 예상 집계 결과 한 행이 필요합니다")
 print("grew", selected, "all 32768 IDs and payloads matched before and after")

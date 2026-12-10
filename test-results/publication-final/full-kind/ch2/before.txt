@@ -1,0 +1,13 @@
+pod=tablet-server-0
+pod_uid=1077c1b0-b6f1-4f7f-ad36-e201194da23f
+node=fluss-ch01-20261210214139-87838-worker
+mount=/tmp/fluss/data
+claim=data-tablet-server-0
+claim_uid=a5ba5db4-f180-4e1d-91df-404129e09102
+claim_phase=Bound
+capacity=1Gi
+class=standard
+pv=pvc-a5ba5db4-f180-4e1d-91df-404129e09102
+pv_uid=c33db397-d2ac-4403-b19a-da1d3cce9240
+claim_ref_uid=a5ba5db4-f180-4e1d-91df-404129e09102
+reclaim_policy=Delete

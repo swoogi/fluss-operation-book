@@ -73,12 +73,17 @@ bash "$base/session.sh" "$out" read | tee "$out/read-one.log"
 python3 "$base/verify.py" "$out"
 ```
 
-이 실습에서는 새 네임스페이스에서 시작했으므로 복귀 대상이 리비전 1이다. 되돌린 후 만든 `restored_events`에서 버킷 하나를 확인한다. [검증기](verify.py)는 각 이름의 테이블 ID가 첫 관찰부터 유지됐고 이름 간 ID가 겹치지 않는지 확인한다. 단계별 버킷 수·설정·프로세스 식별 정보와 두 번의 새 세션에서 반환된 출처·ID·내용도 비교한다. 출처 열이 없는 12월 8일 기록은 `--legacy-combined`로 합산 행까지만 판정한다. `[ERROR]`가 보이면 SQL 로그를, 교체 후 준비 대기(180초)가 만료되면 `kubectl describe pod`와 컨테이너 로그를 확인한다. SQL Client에서는 `get_cluster_configs('default.bucket.number')`처럼 위치 인자를 사용한다.
+이 실습에서는 새 네임스페이스에서 시작했으므로 복귀 대상이 리비전 1이다. 되돌린 후 만든 `restored_events`에서 버킷 하나를 확인한다. [검증기](verify.py)는 각 이름의 테이블 ID가 첫 관찰부터 유지됐고 이름 간 ID가 겹치지 않는지 확인한다. 각 단계에서 서버가 돌려준 설정 표를 끝까지 읽고, 기본 버킷 수와 출처가 한 행으로 나왔는지 확인한다. 단계별 버킷 수·설정·프로세스 식별 정보와 두 번의 새 세션에서 반환된 출처·ID·내용도 비교한다. 출처 열이 없는 12월 8일 기록은 `--legacy-combined`로 합산 행까지만 판정한다. `[ERROR]`가 보이면 SQL 로그를, 교체 후 준비 대기(180초)가 만료되면 `kubectl describe pod`와 컨테이너 로그를 확인한다. SQL Client에서는 `get_cluster_configs('default.bucket.number')`처럼 위치 인자를 사용한다.
 
 ```bash
-k() { kubectl --context "$ctx" -n fluss-config "$@"; }
-k logs coordinator-server-0 > "$out/coordinator.log"
-k logs tablet-server-0 > "$out/tablet.log"
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-config "$out" \
+  coordinator-server-0 tablet-server-0 &&
+  echo '모든 Pod 로그 저장 완료'
+```
+
+수집할 때마다 새 디렉터리가 생긴다. 일부 Pod의 로그를 받지 못하면 그 디렉터리의 `.err`를 읽고 수집 명령만 다시 실행한다. 필요한 기록을 확보한 뒤 다음 블록으로 네임스페이스를 삭제한다.
+
+```bash
 bash "$base/cleanup.sh" "$out"
 ```
 

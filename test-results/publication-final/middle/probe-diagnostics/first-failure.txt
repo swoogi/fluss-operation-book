@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "examples/scale-rebalance/probe_verify.py", line 19, in <module>
+    event_id = int(event["id"])
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'

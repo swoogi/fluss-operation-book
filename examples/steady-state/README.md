@@ -65,12 +65,21 @@ bash "$base/session.sh" "$out" read 2>&1 | tee "$out/read.log"
 python3 "$base/verify.py" "$out"
 ```
 
-[조회 SQL](sql/read.sql)은 같은 SQL Pod의 **새 프로세스** 안에서 유한 배치로 전체 행을 읽고 ID로 정렬한다. [검증기](verify.py)는 입력 전후의 메트릭과 사용자 SQL 출력을 읽는다. 샘플 ID 601~606과 각각의 본문을 전수 대조하고 누락·중복·예상 밖의 행을 거부한다. 잘못된 중복 입력이 있으면 로그를 보존하고 전용 네임스페이스를 정리한 뒤 빈 환경에서 시작한다. `underReplicated`는 각 TabletServer가 리더인 온라인 버킷 중 ISR 수가 복제 계수보다 작은 버킷을 센다. 팔로워만 맡은 서버에서도 0이 나올 수 있다. 이 실행의 단일 복제본에서 얻은 0은 팔로워의 동기화나 장애 전환을 보여주지 않는다.
+[조회 SQL](sql/read.sql)은 같은 SQL Pod의 **새 프로세스** 안에서 유한 배치로 전체 행을 읽고 ID로 정렬한다. [검증기](verify.py)는 입력 전후의 메트릭과 사용자 SQL 출력을 읽는다. 두 열 `event_id`·`note`와 표 종료 건수를 확인한다. 샘플 ID 601~606과 각각의 본문을 전수 대조하고 누락·중복·예상 밖의 행을 거부한다. 잘못된 중복 입력이 있으면 로그를 보존하고 전용 네임스페이스를 정리한 뒤 빈 환경에서 시작한다. `underReplicated`는 각 TabletServer가 리더인 온라인 버킷 중 ISR 수가 복제 계수보다 작은 버킷을 센다. 팔로워만 맡은 서버에서도 0이 나올 수 있다. 이 실행의 단일 복제본에서 얻은 0은 팔로워의 동기화나 장애 전환을 보여주지 않는다.
 
 ```bash
-k logs coordinator-server-0 > "$out/coordinator.log"
-k logs tablet-server-0 > "$out/tablet.log"
 k get pods,sts,svc -o wide > "$out/deployment.txt"
+```
+
+```bash
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-baseline "$out" \
+  coordinator-server-0 tablet-server-0 &&
+  echo '모든 Pod 로그 저장 완료'
+```
+
+수집할 때마다 새 디렉터리가 생긴다. 일부 Pod의 로그를 받지 못하면 그 디렉터리의 `.err`를 읽고 수집 명령만 다시 실행한다. 필요한 기록을 확보한 뒤 다음 블록으로 네임스페이스를 삭제한다.
+
+```bash
 bash "$base/cleanup.sh" "$out"
 ```
 

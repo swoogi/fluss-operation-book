@@ -98,7 +98,7 @@ window mark rebalance-request &&
   window mark completed
 ```
 
-`wait-status`는 이번 요청의 `rebalance.txt`에서 작업 ID를 정확히 한 행 읽는다. ID가 없거나 두 행 이상이면 실패한다. 이어 같은 ID를 `list_rebalance`로 조회해 상태가 `NOT_STARTED`·`REBALANCING`이면 다시 읽는다. 5분 안에 같은 ID의 `COMPLETED`를 확인하고 종료 코드 0을 반환한 경우에만 다음 블록을 실행한다. ID 불일치나 빈 응답이면 원래 ID를 확인한다. 작업이 하나도 없는 배포에서는 `Empty set`이 돌아왔다. 이미 작업이 있는 배포에 다른 ID를 직접 조회하자 현재 ID를 포함한 서버 오류가 돌아왔다. `FAILED`·`CANCELED`, 조회 오류나 기한 초과이면 현재 배치와 CoordinatorServer 로그를 보존하고 멈춘다. 맨 처음 설정한 `pipefail`과 이 블록의 `&&` 때문에 조회가 실패하면 완료 시각도 기록하지 않는다. 상태를 한 번만 읽을 때는 `sql status 작업ID`에 실제 ID를 지정한다. [새 kind에서 블록을 붙여 넣은 결과와 실패 판정](../../test-results/scale-rebalance/2026-12-10-kind-paste.md)
+`wait-status`는 이번 요청의 `rebalance.txt`에서 작업 ID를 정확히 한 행 읽는다. 요청 결과와 상태 결과 모두 열 이름, 표의 끝, 완료 건수가 갖춰진 한 행이어야 한다. 같은 ID의 상태가 두 행이면 실패한다. 이어 같은 ID를 `list_rebalance`로 조회해 상태가 `NOT_STARTED`·`REBALANCING`이면 다시 읽는다. 5분 안에 같은 ID의 `COMPLETED`를 확인하고 종료 코드 0을 반환한 경우에만 다음 블록을 실행한다. ID 불일치나 빈 응답이면 원래 ID를 확인한다. 작업이 하나도 없는 배포에서는 `Empty set`이 돌아왔다. 이미 작업이 있는 배포에 다른 ID를 직접 조회하자 현재 ID를 포함한 서버 오류가 돌아왔다. `FAILED`·`CANCELED`, 조회 오류나 기한 초과이면 현재 배치와 CoordinatorServer 로그를 보존하고 멈춘다. 맨 처음 설정한 `pipefail`과 이 블록의 `&&` 때문에 조회가 실패하면 완료 시각도 기록하지 않는다. 상태를 한 번만 읽을 때는 `sql status 작업ID`에 실제 ID를 지정한다. [새 kind에서 블록을 붙여 넣은 결과와 실패 판정](../../test-results/scale-rebalance/2026-12-10-kind-paste.md)
 
 ```bash
 observe | tee "$out/placement-after.json"
@@ -119,7 +119,7 @@ probe stop && probe verify &&
   window report
 ```
 
-단계 검사가 실패해 실습을 중단할 때도 `stop`으로 먼저 기록을 회수한다. 이 명령은 쓰기를 멈추고 읽기를 3초 더 유지하며 프로세스 종료를 최대 30초 기다린다. 실행 디렉터리의 `probe.tsv`에 쓰기 시도·응답, poll, 행의 ID·버킷·offset·값이 남는다. `verify`는 새 SQL 세션에서 최대 150초 동안 probe 행을 읽고 성공 응답을 받은 ID의 값과 출현 횟수, 지속 조회 결과를 대조한다. `report`는 단계별 요청과 실제 서버 작업 시각을 확인하는 데 쓴다. 쓰기 요청의 확인 응답까지 걸린 시간과 같은 행이 읽기 클라이언트에 도착하기까지의 시간은 별도로 해석한다. 응답이 늦거나 시간 초과가 난 ID는 재입력에 앞서 원래 요청과 읽은 결과를 대조한다.
+단계 검사가 실패해 실습을 중단할 때도 `stop`으로 먼저 기록을 회수한다. 이 명령은 쓰기를 멈추고 읽기를 3초 더 유지하며 프로세스 종료를 최대 30초 기다린다. Java가 전용 파일에 쓴 쓰기 시도·응답, poll, 행의 ID·버킷·offset·값은 호스트의 `probe.tsv`에 남는다. JVM과 Fluss SDK의 표준 출력·오류는 `probe-client.log`에 모인다. SDK의 버킷 조회 오류와 애플리케이션의 poll·쓰기 실패는 각 파일에서 따로 확인한다. 장부의 열이 깨졌다면 두 원본과 종료 코드를 보존하고 새 실행으로 확인한다. `verify`는 새 SQL 세션에서 최대 150초 동안 probe 행을 읽고 성공 응답을 받은 ID의 값과 출현 횟수, 지속 조회 결과를 대조한다. `report`는 단계별 요청과 실제 서버 작업 시각을 확인하는 데 쓴다. 쓰기 요청의 확인 응답까지 걸린 시간과 같은 행이 읽기 클라이언트에 도착하기까지의 시간은 별도로 해석한다. 응답이 늦거나 시간 초과가 난 ID는 재입력에 앞서 원래 요청과 읽은 결과를 대조한다.
 
 서버 이동 구간은 Coordinator 로그의 UTC 시각을 SQL Pod의 요청 시각과 맞춰 구한다. 여러 호스트에서는 로그 시간대와 두 노드의 시계 오차를 먼저 확인한다. 이동 시작·종료와의 차이가 오차 범위 안인 요청은 경계 표본으로 남긴다. 오차를 모르면 클라이언트에서 측정한 지연과 서버에서 측정한 이동 시간을 따로 보고한다.
 
@@ -132,9 +132,14 @@ probe stop && probe verify &&
 ## 로그 보존과 정리
 
 ```bash
-for pod in tablet-server-{0,1,2}; do
-  k logs "$pod" > "$out/$pod.log"
-done
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-scale "$out" \
+  tablet-server-{0,1,2} &&
+  echo '모든 Pod 로그 저장 완료'
+```
+
+수집할 때마다 새 디렉터리가 생긴다. 일부 Pod의 로그를 받지 못하면 그 디렉터리의 `.err`를 읽고 수집 명령만 다시 실행한다. 필요한 기록을 확보한 뒤 다음 블록으로 네임스페이스를 삭제한다.
+
+```bash
 bash "$base/cleanup.sh" "$out"
 ```
 

@@ -108,10 +108,18 @@ target=0
 ## 로그와 정리
 
 ```bash
-for pod in coordinator-server-0 tablet-server-{0,1,2}; do
-  k logs "$pod" > "$out/$pod.log"
-done
 k get pod,sts,pvc,pdb -o wide > "$out/objects-after.txt"
+```
+
+```bash
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-roll "$out" \
+  coordinator-server-0 tablet-server-{0,1,2} &&
+  echo '모든 Pod 로그 저장 완료'
+```
+
+수집할 때마다 새 디렉터리가 생긴다. 일부 Pod의 로그를 받지 못하면 그 디렉터리의 `.err`를 읽고 수집 명령만 다시 실행한다. 필요한 기록을 확보한 뒤 다음 블록으로 네임스페이스를 삭제한다.
+
+```bash
 bash "$base/cleanup.sh" "$out"
 ```
 

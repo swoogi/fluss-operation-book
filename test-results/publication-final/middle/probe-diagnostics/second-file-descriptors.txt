@@ -1,0 +1,3 @@
+1 -> /tmp/fluss-scale-probe-cc143c6e-8013-489b-9a4f-4ecb2fb3f1f0/client.log
+19 -> /tmp/fluss-scale-probe-cc143c6e-8013-489b-9a4f-4ecb2fb3f1f0/events.tsv
+2 -> /tmp/fluss-scale-probe-cc143c6e-8013-489b-9a4f-4ecb2fb3f1f0/client.log

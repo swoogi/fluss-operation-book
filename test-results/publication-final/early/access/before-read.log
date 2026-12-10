@@ -1,0 +1,2 @@
+Flink SQL> [ERROR] Could not execute SQL statement. Reason:
+Caused by: org.apache.fluss.exception.AuthorizationException: No permission to READ table probe_events in database fluss

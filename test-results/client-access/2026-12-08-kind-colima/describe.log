@@ -1,4 +1,6 @@
 |     name |   type | null | key | extras | watermark |
++----------+--------+------+-----+--------+-----------+
 | event_id | BIGINT | TRUE |     |        |           |
 |     note | STRING | TRUE |     |        |           |
++----------+--------+------+-----+--------+-----------+
 2 rows in set

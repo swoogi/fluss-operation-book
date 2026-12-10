@@ -1,0 +1,68 @@
+{
+  "start_utc": "2026-12-10T13:20:26.324+00:00",
+  "end_utc": "2026-12-10T13:20:28.015+00:00",
+  "context": "kind-fluss-volume-221714",
+  "table_id": 0,
+  "assigned": [
+    1,
+    0,
+    2
+  ],
+  "leader": 1,
+  "isr": [
+    1,
+    0,
+    2
+  ],
+  "servers": {
+    "0": "tablet-server-0",
+    "1": "tablet-server-1",
+    "2": "tablet-server-2"
+  },
+  "pods": {
+    "tablet-server-0": {
+      "uid": "12eb2015-c2d9-455f-bede-518ee227e4dc",
+      "node": "fluss-volume-221714-worker",
+      "claim": "data-tablet-server-0",
+      "ready": true
+    },
+    "tablet-server-1": {
+      "uid": "ceb7a021-7102-4b98-be7a-96cd5bc5e137",
+      "node": "fluss-volume-221714-worker2",
+      "claim": "data-tablet-server-1",
+      "ready": true
+    },
+    "tablet-server-2": {
+      "uid": "7db5ab52-f88e-4fa6-ab99-3d8061d37230",
+      "node": "fluss-volume-221714-worker3",
+      "claim": "data-tablet-server-2",
+      "ready": true
+    }
+  },
+  "claims": {
+    "data-tablet-server-0": {
+      "uid": "20b813f9-80f2-4882-9ec6-24ed524fcae0",
+      "pv": "pvc-20b813f9-80f2-4882-9ec6-24ed524fcae0",
+      "pv_uid": "cc12dcd5-b6bd-42ac-bec3-7581ca183c14",
+      "phase": "Bound",
+      "policy": "Delete",
+      "pv_claim_uid": "20b813f9-80f2-4882-9ec6-24ed524fcae0"
+    },
+    "data-tablet-server-1": {
+      "uid": "d4854ecd-071e-4fc9-961a-9f096a271899",
+      "pv": "pvc-d4854ecd-071e-4fc9-961a-9f096a271899",
+      "pv_uid": "d5fd26d1-4584-4e04-9393-5641cf804ca9",
+      "phase": "Bound",
+      "policy": "Delete",
+      "pv_claim_uid": "d4854ecd-071e-4fc9-961a-9f096a271899"
+    },
+    "data-tablet-server-2": {
+      "uid": "4500b0d7-9560-44c2-a01a-ad1cc33ef3a4",
+      "pv": "pvc-4500b0d7-9560-44c2-a01a-ad1cc33ef3a4",
+      "pv_uid": "119f866f-065b-4080-aa4f-3746255fa6e6",
+      "phase": "Bound",
+      "policy": "Delete",
+      "pv_claim_uid": "4500b0d7-9560-44c2-a01a-ad1cc33ef3a4"
+    }
+  }
+}

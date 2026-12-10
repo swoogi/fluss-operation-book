@@ -1,11 +1,11 @@
 """Reconcile each append attempt with the continuous reader and a fresh bounded SQL read."""
-import csv
 from collections import Counter
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sql_result import read_event_rows
+from probe_events import read_probe_events
 
 out = Path(sys.argv[1])
 exit_code = out / "probe-exit-code"
@@ -14,17 +14,16 @@ if exit_code.exists() and exit_code.read_text().strip() != "0":
 attempts = {}
 seen = Counter()
 polls = Counter()
-with (out / "probe.tsv").open() as source:
-    for event in csv.DictReader(source, delimiter="\t"):
-        event_id = int(event["id"])
-        if event["op"] == "write":
-            if event_id in attempts:
-                sys.exit(f"Duplicate attempt ID {event_id}")
-            attempts[event_id] = event["status"]
-        elif event["op"] == "poll":
-            polls[event["status"]] += 1
-        elif event["op"] == "row" and event_id >= 810000:
-            seen[event_id, event["detail"]] += 1
+for event in read_probe_events(out / "probe.tsv"):
+    event_id = int(event["id"])
+    if event["op"] == "write":
+        if event_id in attempts:
+            sys.exit(f"Duplicate attempt ID {event_id}")
+        attempts[event_id] = event["status"]
+    elif event["op"] == "poll":
+        polls[event["status"]] += 1
+    elif event["op"] == "row" and event_id >= 810000:
+        seen[event_id, event["detail"]] += 1
 
 rows = Counter((int(i), note) for i, note in read_event_rows(out / "probe-final.txt"))
 confirmed = {(i, f"probe-{i}") for i, status in attempts.items() if status == "ok"}

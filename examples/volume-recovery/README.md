@@ -124,17 +124,16 @@ done
 
 ## 정리
 
+새 Bash에서는 먼저 원래 실행 디렉터리를 `out`에 지정한다. 다음 명령은 네 Pod의 로그를 한 번씩 조회한다.
+
 ```bash
-logs=$(mktemp -d "$out/pod-logs.XXXXXXXX")
-for pod in coordinator-server-0 tablet-server-{0,1,2}; do
-  if ! kubectl --context "$ctx" -n fluss-volume logs "$pod" \
-      --request-timeout=15s > "$logs/$pod.log" 2> "$logs/$pod.err"; then
-    printf '로그 수집 실패: %s (오류: %s)\n' "$pod" "$logs/$pod.err" >&2
-  fi
-done
+export KUBECONFIG="$out/kubeconfig"
+ctx=$(cat "$out/kube-context")
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-volume "$out" \
+  coordinator-server-0 tablet-server-{0,1,2}
 ```
 
-정리를 결정했다면 별도 블록을 실행한다. 마지막 SQL이나 일부 Pod의 로그를 받지 못했어도 실행할 수 있다. 새 셸에서는 앞서 기록한 실행 디렉터리를 지정하고 그 안의 kubeconfig와 클러스터 이름을 사용한다.
+한 Pod라도 수집에 실패하면 종료 코드는 1이다. 출력된 디렉터리에서 성공한 Pod의 `.log`와 실패한 Pod의 `.err`·`.partial`을 확인한다. 서버 2를 분리한 동안에는 `tablet-server-2.err`에 NotFound가 남는다. 복구 후 다시 수집하면 새 Pod의 로그가 별도 디렉터리에 저장된다. 필요한 기록을 확보했거나 누락 사유를 남기고 실습을 끝내기로 결정하면 다음 삭제 블록을 실행한다.
 
 ```bash
 base=examples/volume-recovery

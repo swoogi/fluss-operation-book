@@ -1,0 +1,2 @@
+coreDNS rollout timed out during parallel kind runs; kube-proxy diagnostic:
+E1210 12:22:28.882314       1 run.go:72] "command failed" err="failed complete: too many open files"

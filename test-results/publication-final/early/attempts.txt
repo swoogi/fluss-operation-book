@@ -1,0 +1,17 @@
+failed_reader=sql-healthy-d41e7701b89c
+error: timed out waiting for the condition on pods/sql-healthy-d41e7701b89c
+failed_result_present=False
+Image:         localhost:5000/book-check/no-reader:absent
+Reason:       ImagePullBackOff
+healthy_pod=sql-healthy-4286391cfd1f
+healthy_uid=0f6d0223-f873-404a-8dbc-d03882b18925
+offline_pod=sql-offline-0d78514129d9
+offline_uid=aa424c3c-b35b-45ba-814f-d4bc0833ccc6
+recovered_pod=sql-recovered-3757105aa2bf
+recovered_uid=81252b6a-fe70-46af-b6b9-aa56e1c23edf
+rows=40 offsets=0..39 event_ids=0..39 payload_digests_verified=40
+mode=offline ready_endpoints=none
+remote_access_failure_observed
+mode=online ready_endpoints=10.244.0.8
+rows=40 offsets=0..39 event_ids=0..39 payload_digests_verified=40
+healthy_and_recovered_rows=identical

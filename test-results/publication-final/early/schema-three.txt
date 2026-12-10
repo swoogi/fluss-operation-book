@@ -1,0 +1,7 @@
+|     name |   type | null | key | extras | watermark |
++----------+--------+------+-----+--------+-----------+
+| event_id | BIGINT | TRUE |     |        |           |
+|     note | STRING | TRUE |     |        |           |
+|    extra | STRING | TRUE |     |        |           |
++----------+--------+------+-----+--------+-----------+
+3 rows in set

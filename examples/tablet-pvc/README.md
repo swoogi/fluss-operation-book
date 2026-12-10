@@ -4,24 +4,26 @@
 
 ## 설치 전에 PVC 요청량 계산하기
 
-다음 계산은 2.2절의 가정을 사용하며 클러스터 접속 없이 Bash에서 실행할 수 있다. 실제 서비스에서는 평소·피크에 대표 데이터를 쓸 때 복제본 한 개를 맡은 파일시스템의 가용 공간 감소량을 기록한다. 아래 Bash 산술식은 용량(GiB), 시간당 증가량(GiB/h), 시간(h)을 정수로 입력한다. 소수 값으로 계획할 때에는 같은 식을 스프레드시트에서 계산한 뒤 최종 요청량을 스토리지 제공 단위에 맞춰 올림한다.
+2.2절과 같은 조건으로 후보 두 개를 비교한다. 아래 값은 GiB 단위다. 전용 파일시스템 전체 크기가 후보와 같고, 다른 파일과 예약분은 아직 반영하지 않은 예시다. 평소 5시간에는 시간당 2GiB, 피크 1시간과 정리 지연 2시간에는 시간당 4GiB씩 복제본 하나가 늘어난다. 같은 부하의 복제본 네 개를 둔 서버에서 복구가 시작된다.
 
 ```bash
-normal_gib_per_hour=2
-peak_gib_per_hour=4
-normal_hours=5
-peak_hours=1
-cleanup_delay_hours=2
-replicas_on_server=4
-recovery_gib=24
-reserve_gib=8
-one_copy=$((normal_gib_per_hour * normal_hours))
-one_copy=$((one_copy + peak_gib_per_hour * (peak_hours + cleanup_delay_hours)))
-volume_gib=$((one_copy * replicas_on_server + recovery_gib + reserve_gib))
-printf '복제본 하나 %sGiB, PVC 하나 %sGiB\n' "$one_copy" "$volume_gib"
+one_copy=$((5 * 2 + (1 + 2) * 4))
+stored=$((4 * one_copy))
+recovery=24
+peak_during_recovery=$((4 * 4 / 2))  # 복구 중 피크 30분
+projected=$((stored + recovery + peak_during_recovery))
+limit_percent=85
+for candidate in 128 160; do
+  if (( 100 * projected < candidate * limit_percent )); then
+    decision=시험후보
+  else
+    decision=제외
+  fi
+  printf '예상 사용량 %sGiB / 전체 %sGiB: %s\n' "$projected" "$candidate" "$decision"
+done
 ```
 
-가정값의 결과는 복제본 하나 22GiB, PVC 하나 120GiB다. 여기서는 같은 입력률을 가진 복제본 네 개가 한 서버에 놓인다. 버킷별 부하가 다르면 서버에 놓일 복제본별로 보관량을 계산해 더한다. 여러 테이블이 같은 PVC를 쓰면 그 테이블의 로컬 데이터도 함께 센다. 운영 후보에서는 이 값 이상을 제공하는 요청 크기(예시 `128Gi`)를 운영용 values의 `tablet.storage.size`에 적고 대상 StorageClass에서 검증한다. 독립 파일시스템은 Pod의 가용 공간을, 할당량 기반 볼륨은 할당량과 실제 사용량을 대조한다. kind 기본 local-path에서는 여러 PVC의 `df`가 같은 파일시스템 여유를 표시할 수 있다. 아래 kind 실습은 한 행과 Pod 교체를 확인하므로 저장소의 `1Gi` 값을 사용한다.
+예상 사용량은 두 경우 모두 120GiB다. 128GiB는 기본 차단선을 넘고, 160GiB에서는 차단선 136GiB까지 16GiB가 남는다. 실제 서비스에서는 여러 테이블이 함께 쓰는 공간, 예약분과 피크 입력을 반영해 이 여유가 충분한지 측정한다. 여러 데이터 파일시스템이 있으면 Fluss는 가장 높은 사용률을 본다. 볼륨 할당량도 따로 검사한다. 운영용 values의 `tablet.storage.size`에는 대상 StorageClass에서 시험한 값을 적는다. 아래 kind 실습은 한 행과 Pod 교체를 확인하므로 `1Gi`를 사용한다. [Fluss의 차단·재개 설정](https://github.com/apache/fluss/blob/v1.0.0/fluss-common/src/main/java/org/apache/fluss/config/ConfigOptions.java#L442-L463)
 
 ## 시작 조건
 

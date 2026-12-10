@@ -1,8 +1,10 @@
 """Compare saved samples and SQL results for the six-event baseline run."""
 import json
-import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from sql_result import read_event_rows
 
 out = Path(sys.argv[1])
 before, after = (json.loads((out / f"{phase}.json").read_text()) for phase in ("before", "after"))
@@ -39,17 +41,12 @@ for metric, expected in expected_metrics.items():
     require(values.get(metric) == expected, f"{metric}: expected {expected}, got {values.get(metric)}")
 rate = values["fluss_tabletserver_table_messagesInPerSecond"]
 
-create, write, read = ((out / file).read_text() for file in ("create-sql.log", "write.log", "read.log"))
-require(all("[ERROR]" not in log for log in (create, write, read)), "SQL error in saved output")
+create, write = ((out / file).read_text() for file in ("create-sql.log", "write.log"))
+require(all("[ERROR]" not in log for log in (create, write)), "SQL error in saved output")
 require("Complete execution of the SQL update statement." in write, "INSERT did not finish")
 expected = [(str(i), f"sample-{i}") for i in range(601, 607)]
-rows = []
-for line in read.splitlines():
-    if line.strip().startswith("|"):
-        fields = tuple(column.strip() for column in line.strip().strip("|").split("|"))
-        if fields != ("event_id", "note"):
-            rows.append(fields)
-require(rows == expected and re.search(r"(?m)^6 rows in set\b", read), f"Unexpected SQL rows: {rows}")
+rows = read_event_rows(out / "read.log")
+require(rows == expected, f"Unexpected SQL rows: {rows}")
 print("same_processes=yes same_labels=yes")
 print("local_end_offset=0->6 delta=6")
 print(f"table_messages_per_second={rate[0]}->{rate[1]}")

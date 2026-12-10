@@ -1,0 +1,23 @@
+cluster=fluss-capacity-213604
+saved successful pod logs
+coordinator-server-0.log 18527 bytes
+tablet-server-0.log 16907 bytes
+tablet-server-1.log 14473 bytes
+tablet-server-2.log 16841 bytes
+namespace/fluss-capacity condition met
+using docker due to KIND_EXPERIMENTAL_PROVIDER
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop0           71135    46     70106       1% /var/local-path-provisioner
+released /dev/loop0
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop1           56037    46     54681       1% /var/local-path-provisioner
+released /dev/loop1
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop2           71135    46     69451       1% /var/local-path-provisioner
+released /dev/loop2
+33e11c226e504e8bc069d3a4be45e4a0d3869941587f97e75ce0a6acee00dafd
+ce7ddabfb35d5ec478e53782d744641a167ba0843b36f07cda45c697930fb118
+de9c1b13969fae3e9d586986a8c21eb9e92d49524e1ac5acda9ebfa7773ecca2
+e0054ea0fd5b7f10bb73c30a573f427861f5f60c3ffafc1be3b2057e7c5efbd6
+cleanup UTC Thu Dec 10 12:41:38 UTC 2026
+remaining exact-cluster nodes=0

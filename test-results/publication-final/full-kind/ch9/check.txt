@@ -1,0 +1,16 @@
+bucket=0 leader=1 isr=[0, 1, 2] otherISR=[0, 1]
+bucket=1 leader=1 isr=[0, 1, 2] otherISR=[0, 1]
+bucket=2 leader=0 isr=[0, 1, 2] otherISR=[0, 1]
+PASS server=2 pod=tablet-server-2 uid=5ec1574e-fa25-48c2-a163-c72ee51a92a6
+bucket=0 leader=2 isr=[0, 1, 2] otherISR=[0, 2]
+bucket=1 leader=0 isr=[0, 1, 2] otherISR=[0, 2]
+bucket=2 leader=0 isr=[0, 1, 2] otherISR=[0, 2]
+PASS server=1 pod=tablet-server-1 uid=e1495902-fe59-4865-b196-b06fae678c7c
+bucket=0 leader=2 isr=[0, 1, 2] otherISR=[1, 2]
+bucket=1 leader=1 isr=[0, 1, 2] otherISR=[1, 2]
+bucket=2 leader=2 isr=[0, 1, 2] otherISR=[1, 2]
+PASS server=0 pod=tablet-server-0 uid=ec7d9013-c733-4212-afed-01b03828cff5
+PASS 900
+PASS 900, 901
+PASS 900, 901, 902
+PASS 900, 901, 902, 903

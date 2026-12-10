@@ -13,6 +13,8 @@ import uuid
 
 base = Path(__file__).resolve().parent
 shared = base.parent / "rustfs"
+sys.path.insert(0, str(base.parent))
+from sql_result import read_sql_table
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("run_dir", type=Path)
 p.add_argument("phase", choices=["before", "incident", "after"])
@@ -115,13 +117,15 @@ try:
     text = sql_log.read_text()
     status = {"pod_uid": pod_uid, "start_utc": start, "end_utc": end, "exit_code": rc}
     if expected_error:
-        if not (directory / "download-error.txt").exists() or re.search(r"^\|\s*\d+", text, re.M):
+        returned = [line for line in text.splitlines() if line.lstrip().startswith("|")
+                    and not re.fullmatch(r"\|\s*_log_offset\s*\|\s*seq\s*\|", line.strip())]
+        if not (directory / "download-error.txt").exists() or returned:
             sys.exit("원격 다운로드 실패와 데이터 endpoint 오류를 같은 예외에서 확인하세요.")
         status.update(result="download_error", rows=[])
     elif rc or "[ERROR]" in text or "Exception in thread" in text:
         sys.exit("SQL 실패: " + str(sql_log))
     elif a.window == "baseline":
-        rows = re.findall(r"^\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*([\d. :T-]+?)\s*\|$", text, re.M)
+        rows = read_sql_table(sql_log, ("_log_offset", "seq", "committed"))
         keys = [(int(off), int(seq)) for off, seq, _ in rows]
         if [off for off, _ in keys] != list(range(40)) or sorted(seq for _, seq in keys) != list(range(40)):
             sys.exit("기준 표본의 offset/이벤트 ID 40개를 확인하세요: " + str(sql_log))
@@ -136,7 +140,7 @@ try:
                                              "rows": keys}, indent=2) + "\n")
         status.update(result="baseline", local_start=first, timestamp_ms=boundary_ms, rows=keys)
     else:
-        rows = [[int(x), int(y)] for x, y in re.findall(r"^\|\s*(\d+)\s*\|\s*(\d+)\s*\|$", text, re.M)]
+        rows = [[int(x), int(y)] for x, y in read_sql_table(sql_log, ("_log_offset", "seq"))]
         expected = [r for r in boundary["rows"]
                     if (r[0] < boundary["offset"]) == (a.window == "history")]
         if rows != expected:

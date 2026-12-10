@@ -22,7 +22,6 @@ lab="fluss-ch01-$(date +%Y%m%d%H%M%S)-$$"
 mkdir -p .local
 preface_dir="$PWD/.local/$lab"
 mkdir "$preface_dir"
-docker context show > "$preface_dir/docker-context"
 export KIND_EXPERIMENTAL_PROVIDER=docker
 export KUBECONFIG="$preface_dir/kubeconfig"
 ```
@@ -30,8 +29,8 @@ export KUBECONFIG="$preface_dir/kubeconfig"
 작은 환경을 사용할 때 실행한다. Run this for the single-node labs.
 
 ```bash
-kind create cluster --name "$lab" --config examples/kind/small.yaml \
-  --kubeconfig "$KUBECONFIG" --wait 180s
+bash examples/kind/owned-nodes.sh create "$preface_dir" "$lab" \
+  --config examples/kind/small.yaml --wait 180s
 ```
 
 ## 세 워커 클러스터로 전환하기
@@ -39,9 +38,12 @@ kind create cluster --name "$lab" --config examples/kind/small.yaml \
 4·8·9장은 위의 이름·kubeconfig 준비 블록 뒤에 이 생성 명령을 사용한다. For chapters 4, 8 and 9, use the fresh name and kubeconfig setup above and select this three-worker configuration.
 
 ```bash
-kind create cluster --name "$lab" --config examples/kind/multi-worker.yaml \
-  --image kindest/node:v1.36.4 --kubeconfig "$KUBECONFIG" --wait 180s
+bash examples/kind/owned-nodes.sh create "$preface_dir" "$lab" \
+  --config examples/kind/multi-worker.yaml --image kindest/node:v1.36.4 \
+  --wait 180s
 ```
+
+생성 도구는 Docker 엔진 ID와 생성된 노드 ID를 `$preface_dir/kind-identity/`에 보관한다. If initialization fails, retained nodes can be identified from the same run directory and their logs collected before cleanup. Cleanup checks the engine and the recorded container IDs, removes the identified nodes and their anonymous volumes, and preserves the dedicated kubeconfig in the run directory. A new container with a reused name fails the ownership check.
 
 ## 준비 확인 · Readiness
 
