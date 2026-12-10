@@ -25,6 +25,9 @@ if [[ -n ${FLUSS_CHART_PACKAGE:-} ]]; then
 else
   chart_args=(fluss --repo https://downloads.apache.org/fluss/helm-chart --version 1.0.0)
 fi
+domain=${3:-cluster.local}
+domain_args=(--post-renderer "$base/../first-deployment/cluster-domain.sh"
+  --post-renderer-args "$ns" --post-renderer-args "$domain")
 helm install fluss "${chart_args[@]}" --kube-context "$ctx" --namespace "$ns" \
-  -f "$base/values.yaml" --wait --timeout 4m
+  -f "$base/values.yaml" "${domain_args[@]}" --wait --timeout 4m
 "${k[@]}" get sts,pod,svc,pvc | tee "$out/deployment.txt"

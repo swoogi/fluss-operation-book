@@ -37,10 +37,11 @@ sql_rc=0
 query_pid=$!
 if [[ $phase == offline ]]; then
   while kill -0 "$query_pid" 2>/dev/null; do
-    if "${k[@]}" --request-timeout=6s exec "$pod" -- sh -c '
-      grep -iq "Failed to download remote log segment" /opt/flink/log/*.log &&
-      grep -Eiq "rustfs-data.*(refused|timed out)" /opt/flink/log/*.log
-    ' 2>/dev/null; then
+    # Copy a bounded log sample; interrupt only after the target object is identified.
+    if "${k[@]}" --request-timeout=6s exec "$pod" -- sh -c \
+        'tail -q -c 4194304 /opt/flink/log/*.log' > "$out/$phase/worker.log" 2>/dev/null &&
+        python3 "$base/verify-offline.py" "$out/$phase/worker.log" "$out/storage.txt" \
+          > "$out/$phase/download-error.txt" 2>/dev/null; then
       # Stop the retrying query in this one-purpose reader after the evidence appears.
       "${k[@]}" exec "$pod" -- pkill -TERM -x java || true
       break
@@ -54,7 +55,7 @@ if [[ $phase == offline ]]; then
   # The embedded Flink workers write detailed download diagnostics here.
   # shellcheck disable=SC2016 # The reader Pod expands the paths below.
   "${k[@]}" exec "$pod" -- sh -c 'for f in /opt/flink/log/*.log; do [ ! -f "$f" ] || tail -c 4194304 "$f"; done' > "$out/$phase/worker.log"
-  python3 "$base/verify-offline.py" "$out/$phase/worker.log" | tee "$out/$phase/download-error.txt"
+  python3 "$base/verify-offline.py" "$out/$phase/worker.log" "$out/storage.txt" | tee "$out/$phase/download-error.txt"
   if grep -Eq '^\| *[0-9]+ *\|' "$log"; then echo '예상하지 않은 읽기 성공' >&2; exit 1; fi
   echo 'remote_access_failure_observed'
 else

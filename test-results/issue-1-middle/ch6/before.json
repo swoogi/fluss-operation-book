@@ -1,0 +1,103 @@
+{
+  "coordinator-server-0": {
+    "uid": "7eae8400-88f0-4246-9e14-b9163f0abf3a",
+    "ready": true,
+    "restarts": 0,
+    "container_id": "containerd://c98decaa877ac5d50202cb0fed41d049d3d57aa95724242748d63ea534861767",
+    "scrape_start_utc": "2026-12-10T11:27:28.333+00:00",
+    "scrape_end_utc": "2026-12-10T11:27:28.456+00:00",
+    "metrics": {
+      "fluss_coordinator_offlineBucketCount": {
+        "labels": {
+          "cluster_id": "fluss",
+          "host": "10.244.4.2",
+          "server_id": "4c047e77-ac70-47ac-ac78-93c6bea99557"
+        },
+        "value": 0.0
+      },
+      "fluss_coordinator_activeTabletServerCount": {
+        "labels": {
+          "cluster_id": "fluss",
+          "host": "10.244.4.2",
+          "server_id": "4c047e77-ac70-47ac-ac78-93c6bea99557"
+        },
+        "value": 1.0
+      }
+    }
+  },
+  "tablet-server-0": {
+    "uid": "1061e9eb-c5b8-4878-b413-7eba48fb5a35",
+    "ready": true,
+    "restarts": 0,
+    "container_id": "containerd://6ed31910c362074fb98433f5fbf9b93df801c8b9af571bcd7b5344373dc96843",
+    "scrape_start_utc": "2026-12-10T11:27:28.534+00:00",
+    "scrape_end_utc": "2026-12-10T11:27:28.614+00:00",
+    "metrics": {
+      "fluss_tabletserver_table_bucket_log_endOffset": {
+        "labels": {
+          "bucket": "0",
+          "database": "ops",
+          "cluster_id": "fluss",
+          "rack": "",
+          "partition": "",
+          "host": "10.244.3.2",
+          "server_id": "0",
+          "table": "baseline_events"
+        },
+        "value": 0.0
+      },
+      "fluss_tabletserver_replicaCount": {
+        "labels": {
+          "cluster_id": "fluss",
+          "rack": "",
+          "host": "10.244.3.2",
+          "server_id": "0"
+        },
+        "value": 1.0
+      },
+      "fluss_tabletserver_underReplicated": {
+        "labels": {
+          "cluster_id": "fluss",
+          "rack": "",
+          "host": "10.244.3.2",
+          "server_id": "0"
+        },
+        "value": 0.0
+      },
+      "fluss_tabletserver_table_messagesInPerSecond": {
+        "labels": {
+          "database": "ops",
+          "cluster_id": "fluss",
+          "rack": "",
+          "host": "10.244.3.2",
+          "tablet_type": "log",
+          "server_id": "0",
+          "table": "baseline_events"
+        },
+        "value": 0.0
+      },
+      "fluss_tabletserver_table_bucket_log_startOffset": {
+        "labels": {
+          "bucket": "0",
+          "database": "ops",
+          "cluster_id": "fluss",
+          "rack": "",
+          "partition": "",
+          "host": "10.244.3.2",
+          "server_id": "0",
+          "table": "baseline_events"
+        },
+        "value": 0.0
+      },
+      "fluss_tabletserver_leaderCount": {
+        "labels": {
+          "cluster_id": "fluss",
+          "rack": "",
+          "host": "10.244.3.2",
+          "server_id": "0"
+        },
+        "value": 1.0
+      }
+    }
+  }
+}

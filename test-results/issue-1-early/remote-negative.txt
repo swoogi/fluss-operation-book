@@ -1,0 +1,2 @@
+download-error.txt 0
+other-table.log 1

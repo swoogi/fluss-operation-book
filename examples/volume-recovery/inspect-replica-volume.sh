@@ -13,8 +13,19 @@ k() { kubectl --context "$ctx" "$@"; }
 node=$(k -n "$ns" get pod "$pod" -o jsonpath='{.spec.nodeName}')
 volume='{.spec.volumes[?(@.name=="data")].persistentVolumeClaim.claimName}'
 claim=$(k -n "$ns" get pod "$pod" -o "jsonpath=$volume")
-if [[ -z $node || -z $claim ]]; then
-  echo "Check Pod scheduling and the PVC volume named data: $ns/$pod" >&2
+if [[ -z $node ]]; then
+  echo "Pod is not scheduled: $ns/$pod" >&2
+  exit 1
+fi
+if [[ -z $claim ]]; then
+  source='{.spec.volumes[?(@.name=="data")].emptyDir}'
+  empty_dir=$(k -n "$ns" get pod "$pod" -o "jsonpath=$source")
+  if [[ -n $empty_dir ]]; then
+    k get node "$node" -L topology.kubernetes.io/zone
+    printf 'pod=%s volume=data type=emptyDir\n' "$pod"
+    exit 0
+  fi
+  echo "No PVC or emptyDir volume named data: $ns/$pod" >&2
   exit 1
 fi
 pv=$(k -n "$ns" get pvc "$claim" -o jsonpath='{.spec.volumeName}')

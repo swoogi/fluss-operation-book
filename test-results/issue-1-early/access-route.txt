@@ -1,0 +1,12 @@
+NAME                    TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)             AGE
+coordinator-server-hs   ClusterIP   None         <none>        9123/TCP,9124/TCP   21s
+tablet-server-hs        ClusterIP   None         <none>        9123/TCP,9124/TCP   21s
+NAME                          ADDRESSTYPE   PORTS       ENDPOINTS     AGE
+coordinator-server-hs-h2qgq   IPv4          9123,9124   10.244.4.11   21s
+NAME                     ADDRESSTYPE   PORTS       ENDPOINTS     AGE
+tablet-server-hs-j2m9p   IPv4          9123,9124   10.244.2.13   21s
+advertised=tablet-server-0.tablet-server-hs.fluss-access.svc.cluster.local:9124
+10.244.4.11     STREAM coordinator-server-hs.fluss-access.svc.cluster.local
+tcp/coordinator-server-hs:9124=open
+10.244.2.13     STREAM tablet-server-0.tablet-server-hs.fluss-access.svc.cluster.local
+tcp/tablet-server-0.tablet-server-hs.fluss-access.svc.cluster.local:9124=open

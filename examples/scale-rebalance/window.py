@@ -78,6 +78,9 @@ def summarize(rows, seen, start, end):
 
 
 def report(out):
+    exit_code = out / "probe-exit-code"
+    if exit_code.exists() and exit_code.read_text().strip() != "0":
+        raise SystemExit("관측 프로세스가 정상 종료되지 않았습니다. 부분 표본을 보존하세요.")
     phases = {key: int(val) for key, val in csv.reader((out/"phases.tsv").read_text().splitlines(), delimiter="\t")}
     if list(phases) != list(PHASES) or list(phases.values()) != sorted(phases.values()):
         raise ValueError("네 단계의 시각과 순서를 확인하세요.")

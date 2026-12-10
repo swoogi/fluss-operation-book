@@ -18,6 +18,7 @@ printf '%s\n' "$lab" > "$out/lab"
 printf '%s\n' "$ctx" > "$out/kube-context"
 kind create cluster --name "$lab" --config examples/kind/multi-worker.yaml \
   --image kindest/node:v1.36.4 --kubeconfig "$KUBECONFIG" --wait 180s
+bash examples/kind/dedicated.sh record "$out" volume
 ```
 
 노드의 플랫폼을 확인해 Docker Hub에서 Fluss와 ZooKeeper를 받는다. [1장의 Dockerfile](../first-deployment/Dockerfile.flink)로 Flink 기본 이미지에 Maven Central의 Fluss 커넥터를 넣어 SQL Client를 빌드한다. 이 장에서는 세 워커 모두에 서버와 클라이언트 이미지를 적재한다.
@@ -43,10 +44,9 @@ sql() { bash "$base/session.sh" "$out" "$@"; }
 observe() { python3 "$base/observe.py" "$out"; }
 change() { python3 "$base/change.py" "$out" "$1"; }
 files() {
-  k exec tablet-server-2 -c fluss-tablet -- sh -ec \
-    'find /tmp/fluss/data/ops -name "*.log" -exec wc -c {} \;'
+  bash "$base/segments.sh" "$out" --sizes tablet-server-2
 }
-bash "$base/deploy.sh" "$out"
+CLIENT_IMAGE="$image" bash "$base/deploy.sh" "$out"
 k get pods,sts,pvc -o wide
 ```
 
@@ -120,7 +120,7 @@ for pod in tablet-server-{0,1,2}; do
 done
 ```
 
-운영 후보에서는 컨텍스트와 네임스페이스·Pod 이름을 해당 환경 값으로 바꾼다. 클래스가 있으면 해당 StorageClass의 프로비저너와 바인딩 모드가 나온다. 클래스가 없는 정적 PV는 상세 출력의 `Source`와 `Node Affinity`를 기록한다. CSI 볼륨은 `Driver`도 확인한다.
+운영 후보에서는 컨텍스트와 네임스페이스·Pod 이름을 해당 환경 값으로 바꾼다. 공식 차트 기본값으로 설치해 `data`가 `emptyDir`이면 워커와 `type=emptyDir`가 표시된다. Pod 교체 뒤의 데이터 복구 여부를 남은 복제본과 새 Pod의 ISR 합류로 확인한다. PVC를 활성화했고 클래스가 있으면 해당 StorageClass의 프로비저너와 바인딩 모드가 나온다. 클래스가 없는 정적 PV는 상세 출력의 `Source`와 `Node Affinity`를 기록한다. CSI 볼륨은 `Driver`도 확인한다.
 
 ## 정리
 
@@ -140,9 +140,10 @@ done
 base=examples/volume-recovery
 lab=$(cat "$out/lab")
 export KUBECONFIG="$out/kubeconfig"
-bash "$base/cleanup.sh" "$out"
-kind delete cluster --name "$lab" --kubeconfig "$KUBECONFIG"
+bash examples/kind/dedicated.sh delete "$out" volume
 ```
+
+정리 도구는 시작할 때 저장한 Docker 엔진 ID·kube-system UID를 대조하고 전용 네임스페이스 정리가 성공한 뒤 kind를 삭제한다. API 조회 또는 식별자 대조가 실패하면 해당 클러스터와 기록을 남긴다.
 
 호스트의 JSON, SQL 출력과 로그를 보존한다. 같은 실습을 반복할 때는 새 kind와 빈 실행 디렉터리에서 시작한다. [macOS Colima 실행 기록](../../test-results/volume-recovery/2026-12-08-kind-colima.md)
 

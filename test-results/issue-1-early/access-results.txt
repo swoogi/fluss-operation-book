@@ -1,0 +1,3 @@
+acl=DESCRIBE -> DESCRIBE,READ -> DESCRIBE
+invalid_login=rejected schema_before_and_after=2_columns
+read_before=denied read_granted=1/access-check read_revoked=denied

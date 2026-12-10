@@ -1,0 +1,1 @@
+모든 서버의 Ready, PVC Bound 및 허용된 eviction 수를 확인하세요.

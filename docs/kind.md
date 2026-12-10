@@ -61,6 +61,12 @@ kubectl -n kube-system rollout status deployment/coredns --timeout=120s
 장별 실습과 로그 보존을 마친 다음 실행한다. After the chapter’s own cleanup, export cluster logs and delete the dedicated cluster.
 
 ```bash
-kind export logs "$preface_dir/logs" --name "$lab"
+logs=$(mktemp -d "$preface_dir/logs.XXXXXXXX")
+kind export logs "$logs" --name "$lab" 2> "$logs/export.err"
+```
+
+실패하면 `export.err`와 노드별 파일을 확인하고 새 디렉터리에 다시 수집한다. Review the error and the saved node logs. Repeat the block to keep both attempts. When ready to remove the cluster, run the cleanup separately.
+
+```bash
 bash examples/ch01-kind/cleanup.sh "$preface_dir"
 ```

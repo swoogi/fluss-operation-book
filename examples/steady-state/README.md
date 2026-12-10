@@ -6,7 +6,7 @@
 
 Bash, Python 3, kubectl, Helm 3와 전용 네임스페이스를 생성·정리할 수 있는 Kubernetes 컨텍스트가 필요하다. Pod 상태·로그 및 `pods/exec`를 사용하는 권한과 해당 네임스페이스의 `pods/proxy`에 대한 GET 권한을 확인한다. 이 예제는 Kubernetes API를 통해 선택한 Pod의 9249번 포트를 읽는다. Fluss 메트릭을 외부에 공개하거나 Prometheus 서버를 설치하는 단계는 없다. 관찰 도구는 Python 표준 라이브러리를 쓴다.
 
-[1장 SQL 이미지](../first-deployment/README.md)를 준비한다. 일반 클러스터에서는 노드가 이미지를 가져올 수 있도록 레지스트리 주소를 `CLIENT_IMAGE` 환경 변수에 설정한다. 단일 노드 kind에서는 다음과 같이 검증에 사용한 클라이언트 이미지를 적재할 수 있다. 클러스터 생성 절차와 독립 kubeconfig는 [부록](../../docs/kind.md)을 참조한다. 아래 명령은 저장소 루트에서 같은 Bash 세션으로 실행한다.
+[1장 SQL 이미지](../first-deployment/README.md)를 준비한다. 일반 클러스터에서는 1장에서 게시한 이미지의 전체 주소를 설치기에도 전달한다. 같은 Bash에서 `export CLIENT_IMAGE="${client_image:?}"`를 실행한다. 단일 노드 kind에서는 다음과 같이 검증에 사용한 클라이언트 이미지를 적재할 수 있다. 클러스터 생성 절차와 독립 kubeconfig는 [부록](../../docs/kind.md)을 참조한다. 아래 명령은 저장소 루트에서 같은 Bash 세션으로 실행한다.
 
 ```bash
 ctx=$(kubectl config current-context)
@@ -21,14 +21,11 @@ out=$(mktemp -d "$PWD/.local/steady-state.XXXXXXXX")
 `ctx`는 부록에서 만든 `kind-<클러스터 이름>` 컨텍스트다. 아래 명령은 이 컨텍스트의 노드 아키텍처를 읽어 이미지 저장에 사용한다. 임시 아카이브는 호스트에 약 800MiB의 공간을 사용한다.
 
 ```bash
-lab=${ctx#kind-}
-client_image=fluss-ops/flink-sql:2.3.0-fluss-1.0.0
-arch=$(kubectl --context "$ctx" get nodes \
-  -o jsonpath='{.items[0].status.nodeInfo.architecture}')
-docker save --platform "linux/$arch" "$client_image" -o "$out/client.tar"
-kind load image-archive "$out/client.tar" --name "$lab"
-rm "$out/client.tar"
+export CLIENT_IMAGE=fluss-ops/flink-sql:2.3.0-fluss-1.0.0
+bash examples/kind/load-image.sh "$ctx" "$CLIENT_IMAGE"
 ```
+
+적재 도구는 선택한 컨텍스트와 현재 Docker 엔진에 있는 kind의 클러스터 UID를 대조한다. 적재에 실패하면 화면에 표시한 경로의 tar 파일이 남는다. 오류를 확인한 뒤 같은 클러스터에 다시 적재한다. 성공한 뒤에 설치 단계로 간다.
 
 ## 배포와 빈 테이블
 

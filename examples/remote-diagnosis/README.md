@@ -18,6 +18,7 @@ ctx=kind-$lab
 printf '실행 디렉터리 %s\n실습 클러스터 %s\n' "$out" "$lab"
 kind create cluster --name "$lab" --config examples/kind/small.yaml \
   --image kindest/node:v1.36.4 --kubeconfig "$KUBECONFIG" --wait 180s
+bash examples/kind/dedicated.sh record "$out" diag
 export REMOTE_SQL_IMAGE=fluss-ops/remote-sql:2.3.0-fluss-1.0.0
 docker build -t "$REMOTE_SQL_IMAGE" -f "$shared/Dockerfile.flink" "$shared"
 arch=$(kubectl --context "$ctx" get node -o jsonpath='{.items[0].status.nodeInfo.architecture}')
@@ -64,7 +65,7 @@ probe before recent
 
 과거 쿼리의 다운로드 예외에서 테이블 ID·Fluss 버킷 0·세그먼트 파일명, `getFileStatus`가 조회한 S3 객체, 데이터 endpoint의 연결 오류를 함께 확인한다. S3 버킷은 `fluss`이고 해당 객체 키는 기준 표본 `storage.txt`의 원격 목록에 있어야 한다. 이 예외를 수집하면 해당 Pod의 SQL 프로세스를 종료한다. 종료 코드만으로 오류의 원인을 판정하지 않는다. 최근 조회는 중단 중에도 기준 표본의 같은 offset·ID 쌍을 모두 반환해야 한다. 관리용 rustfs와 데이터용 rustfs-data의 준비된 주소 수, rc의 버킷 목록, reader의 오류 주소를 함께 읽는다. 복구 뒤에는 두 범위가 모두 기준값과 같아야 한다.
 
-단계가 실패하면 SQL Client 출력과 해당 단계 디렉터리를 보존한다. 같은 이름의 단계 디렉터리는 덮어쓰지 않는다.
+단계가 실패하면 SQL Client 출력과 해당 단계 디렉터리를 보존한다. 복구 후 조회가 중단되면 아래 재시도 절차로 실패한 시도를 보존한다.
 
 ## 새 터미널에서 복구
 
@@ -99,21 +100,35 @@ probe after history
 probe after recent
 ```
 
-장애 중의 SQL 표본 둘과 경로 기록까지 수집했으면 전체 판정을 실행한다. 중단으로 표본이 빠졌다면 복구 조회 결과와 누락된 단계를 따로 남긴다. 이미 시작한 단계의 결과 디렉터리는 재사용할 수 없으므로 이전 표본을 보존한다.
+장애 중의 SQL 표본 둘과 경로 기록까지 수집했으면 전체 판정을 실행한다. 중단으로 표본이 빠졌다면 복구 조회 결과와 누락된 단계를 따로 남긴다. 완료된 단계의 `result.json`은 그대로 둔다.
 
 ```bash
 python3 "$base/verify.py" "$out"
 ```
+
+복구 후 reader Pod 생성·준비·SQL 중 한 단계가 실패하면 어느 구간의 결과가 빠졌는지 확인한다. 예를 들어 `after-history/`가 있고 `result.json`이 없다면 다음 명령으로 그 구간만 다시 읽는다. 실패한 시도의 SQL과 reader 이름은 `after-history.failed-…/`에 남는다. 두 터미널에서 같은 구간을 실행 중이거나 성공한 결과가 있으면 재시도는 중단된다.
+
+```bash
+probe after history --retry
+```
+
+최근 구간도 실패했다면 `probe after recent --retry`를 사용한다. 아직 시작하지 않은 구간은 기존의 일반 조회 명령으로 실행한다. 두 결과가 모두 있으면 전체 판정을 다시 실행한다.
 
 ## 정리
 
 새 터미널에서는 부록에서 사용한 Docker 엔진을 다시 선택한다. 예를 들어 macOS 기본 Colima 프로필을 썼다면 `export DOCKER_CONTEXT=colima` 후 `kind get clusters`에 `$lab`이 있는지 확인한다.
 
 ```bash
-kubectl --context "$ctx" -n fluss-remote logs tablet-server-0 > "$out/tablet.log"
-kubectl --context "$ctx" -n fluss-remote logs deploy/rustfs > "$out/rustfs.log"
-bash "$shared/cleanup.sh" "$out"
-kind delete cluster --name "$lab" --kubeconfig "$KUBECONFIG"
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-remote "$out" \
+  tablet-server-0 deploy/rustfs
 ```
+
+수집 결과를 확인하고 전용 클러스터를 정리할 때 다음 블록을 실행한다.
+
+```bash
+bash examples/kind/dedicated.sh delete "$out" diag
+```
+
+정리 도구는 시작할 때 저장한 Docker 엔진 ID·kube-system UID를 대조하고 전용 네임스페이스 정리가 성공한 뒤 kind를 삭제한다. API 조회 또는 식별자 대조가 실패하면 해당 클러스터와 기록을 남긴다.
 
 호스트의 SQL 출력·관찰 파일은 보존된다. [독립 reader 7개의 판정 결과](../../test-results/remote-diagnosis/2026-12-10-kind-fresh-shell/check.txt) · [새 터미널 복구 기록](../../test-results/remote-diagnosis/2026-12-10-kind-fresh-shell/README.md)

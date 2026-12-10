@@ -16,8 +16,11 @@ if [[ -n ${FLUSS_CHART_PACKAGE:-} ]]; then
 else
   chart=(fluss --repo https://downloads.apache.org/fluss/helm-chart --version 1.0.0)
 fi
+domain=${3:-cluster.local}
+domain_args=(--post-renderer "$base/../first-deployment/cluster-domain.sh"
+  --post-renderer-args "$ns" --post-renderer-args "$domain")
 helm install fluss "${chart[@]}" --kube-context "$ctx" -n "$ns" \
-  -f "$base/../helm/values-small.yaml" -f "$base/values.yaml" --wait --timeout 4m
+  -f "$base/../helm/values-small.yaml" -f "$base/values.yaml" "${domain_args[@]}" --wait --timeout 4m
 image=${CLIENT_IMAGE:-fluss-ops/flink-sql:2.3.0-fluss-1.0.0}
 for identity in admin reader invalid; do
   sed "s/IDENTITY/$identity/g" "$base/client.yaml.in" |

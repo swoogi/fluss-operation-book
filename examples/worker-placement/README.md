@@ -52,19 +52,21 @@ k get pods -l app.kubernetes.io/instance=fluss -o wide
 
 ```bash
 client_image=registry.example.org/books/flink-sql:2.3.0-fluss-1.0.0
-docker build -t "$client_image" -f "$first/Dockerfile.flink" "$first"
-docker push "$client_image"
+kubectl --context "$ctx" get nodes -L kubernetes.io/arch
+platforms=linux/amd64
+docker buildx build --platform "$platforms" --push -t "$client_image" \
+  -f "$first/Dockerfile.flink" "$first" &&
+  docker buildx imagetools inspect "$client_image"
 ```
 
-로컬 kind에서는 새로 만든 아카이브에 노드와 같은 플랫폼의 이미지만 저장해 적재한다. 앞에서 준비한 `lab`과 `ctx`를 사용한다. 빌드 호스트와 노드의 아키텍처가 같은 환경을 기준으로 한다.
+위의 `platforms`는 amd64 워커의 예다. SQL Pod가 배치될 후보가 모두 arm64이면 `linux/arm64`, 두 아키텍처가 섞여 있으면 `linux/amd64,linux/arm64`를 지원하는 Buildx 빌더를 사용하고 해당 목록을 지정한다. 게시한 이미지의 플랫폼을 후보 노드와 대조한다.
+
+로컬 kind에서는 새로 만든 아카이브에 노드와 같은 플랫폼의 이미지만 저장해 적재한다. 전달 도구가 `ctx`로 대상 kind를 확인한다. 빌드 호스트와 노드의 아키텍처가 같은 환경을 기준으로 한다.
 
 ```bash
 client_image=fluss-ops/flink-sql:2.3.0-fluss-1.0.0
-docker build -t "$client_image" -f "$first/Dockerfile.flink" "$first"
-arch=$(kubectl --context "$ctx" get nodes \
-  -o jsonpath='{.items[0].status.nodeInfo.architecture}')
-docker save --platform "linux/$arch" "$client_image" -o "$out/client.tar"
-kind load image-archive "$out/client.tar" --name "$lab"
+docker build -t "$client_image" -f "$first/Dockerfile.flink" "$first" &&
+  bash examples/kind/load-image.sh "$ctx" "$client_image"
 ```
 
 모든 환경에서 클라이언트 이미지를 Pod 명세에 대입한다. 매니페스트에서 이름과 이미지를 확인하고 적용한다.
@@ -101,9 +103,13 @@ python3 "$base/observe.py" "$ctx" | tee "$out/placement.txt"
 ## 로그 보존과 정리
 
 ```bash
-for pod in coordinator-server-0 tablet-server-{0,1,2}; do
-  k logs "$pod" > "$out/$pod.log"
-done
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-placement "$out" \
+  coordinator-server-0 tablet-server-{0,1,2}
+```
+
+로그 수집에 실패하면 출력에 표시된 디렉터리의 `.err`에서 이유를 확인한다. 필요한 로그를 다시 수집한 뒤, 정리를 결정하면 다음 블록을 실행한다.
+
+```bash
 bash "$base/cleanup.sh" "$out"
 ```
 

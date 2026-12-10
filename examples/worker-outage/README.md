@@ -18,6 +18,7 @@ printf '%s\n' "$lab" > "$out/kind-name"
 printf '%s\n' "$ctx" > "$out/kube-context"
 kind create cluster --name "$lab" --config examples/kind/multi-worker.yaml \
   --image kindest/node:v1.36.4 --kubeconfig "$KUBECONFIG" --wait 180s
+bash examples/kind/dedicated.sh record "$out" outage
 kubectl --context "$ctx" get nodes -o wide
 ```
 
@@ -47,7 +48,7 @@ kind load image-archive --name "$lab" --nodes "$lab-control-plane" \
 README의 순서로 진행할 때는 이 단계에서 한 번 배포하고 기준 행을 쓴다.
 
 ```bash
-bash "$base/deploy.sh" "$out"
+CLIENT_IMAGE="$image" bash "$base/deploy.sh" "$out"
 k() { kubectl --context "$ctx" -n fluss-outage "$@"; }
 k get pods,sts,pvc -o wide | tee "$out/objects-before.txt"
 python3 "$base/prepare.py" "$out"
@@ -67,7 +68,7 @@ else
 fi
 ```
 
-`exercise.py`는 모든 노드가 같은 호스트에 있는 **이름이 `fluss-outage-`로 시작하는 전용 kind**만 대상으로 한다. kubectl과 kind가 가리키는 kube-system UID, 네임스페이스 UID, 대상 Docker 컨테이너 ID와 worker 역할 레이블, 리더와 ISR, Pod 배치를 다시 확인한다. 정상 상태에서 중단 직전 표본 수집 → 대상 컨테이너 `docker stop --time 0` → SQL 요청 → 같은 컨테이너 ID로 `docker start` → Node Ready와 ISR 3 확인 → SQL 재검증 순으로 진행한다. 노드 중단 중 쓰기·읽기 완료는 다음 요청으로 넘어가는 조건이다. 호스트에서 Ctrl-C나 종료 요청을 받으면 복귀를 시도한다. 호스트나 프로세스가 강제 종료된 경우 먼저 `python3 "$base/exercise.py" "$out" --restore-only`로 복구한다.
+`exercise.py`는 모든 노드가 같은 호스트에 있는 **이름이 `fluss-outage-`로 시작하는 전용 kind**만 대상으로 한다. kubectl과 kind가 가리키는 kube-system UID, 네임스페이스 UID, 대상 Docker 컨테이너 ID와 worker 역할 레이블, 리더와 ISR, Pod 배치를 다시 확인한다. 정상 상태에서 중단 직전 표본 수집 → 대상 컨테이너 `docker stop --time 0` → SQL 요청 → 같은 컨테이너 ID로 `docker start` → Node Ready와 ISR 3 확인 → SQL 재검증 순으로 진행한다. 노드 중단 중 쓰기·읽기 완료는 다음 요청으로 넘어가는 조건이다. 호스트에서 Ctrl-C나 종료 요청을 받으면 복귀를 시도한다. 호스트나 프로세스가 강제 종료되면 아래 새 터미널 복구 절차를 사용한다.
 
 ID 1002는 첫 중단 구간에서 클라이언트 프로세스에 실습 전용 8초 제한을 준다. 응답이 없을 때 저장됐는지 따로 판정하는 연습이다. ID 1003과 중단 중 첫 조회는 각각 40초, 실패 시 새 ID 1005 또는 새 조회 세션으로 각각 최대 35초 한 번 더 시도한다. 기준/복구 SQL에는 60초, 컨테이너 종료·시작에는 40·45초, 시작 후 동기화에는 150초의 상한을 둔다. 서비스 회복 후에도 Node Ready 상태의 변화를 볼 수 있게 중단 완료 후 75초까지 False·Unknown 표본을 기다린다. `timeout`에서 3초 이후 강제 종료, 호스트 실행기에서는 명령 전달과 종료 수습에 12초 여유를 둔다. 중단 구간에서 재시도까지 실패하면 오류 로그와 마지막 상태를 남기고 워커를 복구한다.
 
@@ -77,6 +78,31 @@ ID 1002는 첫 중단 구간에서 클라이언트 프로세스에 실습 전용
 
 ```bash
 python3 "$base/down_samples.py" "$out"
+```
+
+### 새 터미널에서 멈춘 워커 복구
+
+저장소 루트에서 대상 워커가 속한 클러스터 이름을 찾고 그 실행 디렉터리를 선택한다.
+
+```bash
+grep -H '^fluss-outage-' .local/worker-outage.*/kind-name
+```
+
+아래 첫 줄에 선택한 실제 경로를 넣는다. 원래 셸에서 `DOCKER_HOST`로 엔진을 직접 지정했다면 그 엔드포인트를 다시 지정하고 `DOCKER_CONTEXT`는 해제한다. 이름이 있는 Docker 컨텍스트를 사용했다면 아래처럼 다시 선택한다. 검사기는 현재 엔진 ID와 양쪽 API에서 읽은 kube-system UID를 기록과 대조한다.
+
+```bash
+out="$PWD/.local/worker-outage.XXXXXXXX"
+export KUBECONFIG="$out/kubeconfig"
+export DOCKER_CONTEXT="$(cat "$out/docker-context")"
+base=examples/worker-outage
+bash examples/kind/dedicated.sh check "$out" outage &&
+  python3 "$base/exercise.py" "$out" --restore-only
+```
+
+`--restore-only`가 반환하는 값은 저장한 워커 컨테이너 ID다. 워커를 시작한 뒤 아래 명령으로 Ready와 전체 ISR이 함께 돌아오는지 확인한다. 두 조건을 만족하는 표본이 나올 때까지 150초 동안 관찰을 반복한다. 마지막 조회에는 각 명령의 응답 제한 시간이 추가될 수 있다.
+
+```bash
+python3 "$base/observe.py" "$out" --wait-restored
 ```
 
 1004 시도 전에 중단됐다면 요청과 마지막 상태 표본을 보존한다. 멈춰 있는 전용 워커는 `--restore-only`로 시작한 뒤 Node Ready와 ISR을 따로 점검한다. 1004 이후에 중단됐다면 첫 프로세스가 종료된 뒤 원 요청의 SQL 출력과 `requests.jsonl`의 1004 시작 기록을 확인한다. 같은 워커가 Ready이고 세 복제본이 모두 ISR에 돌아왔을 때 아래 명령으로 재개한다. 재개 경로는 전체 ISR을 확인하고 새 SELECT에 보이는 ID를 보존한 뒤, 새로운 점검 ID 1006으로 쓰기와 조회를 확인한다. 1004가 이미 완료됐고 최종 읽기만 실패했다면 재개 경로는 읽기만 수행한다. 기존 읽기 출력이 있으면 새 파일 번호를 붙여 보존하며, 검증기는 마지막 성공한 최종 읽기를 사용한다. 1006이 이미 시도됐다면 다시 보내지 않고 최종 읽기로 결과를 확인한다. 두 복구 쓰기 모두 미확정이면 행이 보여도 완료 응답 검사는 통과하지 않는다.
@@ -112,10 +138,11 @@ done
 base=examples/worker-outage
 lab=$(cat "$out/kind-name")
 export KUBECONFIG="$out/kubeconfig"
-bash "$base/cleanup.sh" "$out"
-kind delete cluster --name "$lab" --kubeconfig "$KUBECONFIG"
+bash examples/kind/dedicated.sh delete "$out" outage
 ```
 
-`cleanup.sh`는 시작 시 기록한 UID로 네임스페이스를 삭제한다. PV의 최종 상태도 보존하려면 kind 삭제 직전에 `kubectl --context "kind-$lab" get pv`로 확인한다. 호스트의 SQL·표본 파일은 보존한다. [실행 결과](../../test-results/worker-outage/2026-12-08-kind-colima.md)
+정리 도구는 시작할 때 저장한 Docker 엔진 ID·kube-system UID를 대조하고 전용 네임스페이스 정리가 성공한 뒤 kind를 삭제한다. API 조회 또는 식별자 대조가 실패하면 해당 클러스터와 기록을 남긴다.
+
+`cleanup.sh`는 시작 시 기록한 UID로 네임스페이스를 삭제한다. PV의 최종 상태도 보존하려면 정리 블록을 실행하기 전에 `kubectl --context "kind-$lab" get pv`로 확인한다. 호스트의 SQL·표본 파일은 보존한다. [실행 결과](../../test-results/worker-outage/2026-12-08-kind-colima.md)
 
 [이미지와 빌드 캐시가 빈 Docker에서 다시 실행한 기록](../../test-results/2026-12-09-cold-kind.md)

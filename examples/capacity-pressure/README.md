@@ -50,7 +50,7 @@ kind load image-archive --name "$lab" --nodes "$nodes" "$out/client.tar"
 
 ```bash
 bash "$base/node-volumes.sh" "$out" init
-bash "$base/deploy.sh" "$out"
+CLIENT_IMAGE="$image" bash "$base/deploy.sh" "$out"
 k() { kubectl --context "$ctx" -n fluss-capacity "$@"; }
 k get pods,pvc,sts -o wide | tee "$out/objects-before.txt"
 ```

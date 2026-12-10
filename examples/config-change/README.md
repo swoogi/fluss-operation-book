@@ -17,17 +17,14 @@ out=$(mktemp -d "$PWD/.local/config-change.XXXXXXXX")
 
 ### kind에 SQL 클라이언트 이미지 적재
 
-`ctx`는 부록에서 만든 `kind-<클러스터 이름>` 컨텍스트다. 아래 명령은 이 컨텍스트의 노드 아키텍처를 읽어 1장의 이미지를 저장하고 적재한다. 일반 클러스터에서는 노드가 접근할 수 있는 전체 이미지 주소를 `CLIENT_IMAGE`에 지정한다.
+`ctx`는 부록에서 만든 `kind-<클러스터 이름>` 컨텍스트다. 아래 명령은 이 컨텍스트의 노드 아키텍처를 읽어 1장의 이미지를 저장하고 적재한다. 일반 클러스터에서는 1장에서 게시한 이미지의 전체 주소를 같은 Bash에서 `export CLIENT_IMAGE="${client_image:?}"`로 내보내고 적재 블록을 건너뛴다.
 
 ```bash
-lab=${ctx#kind-}
-client_image=fluss-ops/flink-sql:2.3.0-fluss-1.0.0
-arch=$(kubectl --context "$ctx" get nodes \
-  -o jsonpath='{.items[0].status.nodeInfo.architecture}')
-docker save --platform "linux/$arch" "$client_image" -o "$out/client.tar"
-kind load image-archive "$out/client.tar" --name "$lab"
-rm "$out/client.tar"
+export CLIENT_IMAGE=fluss-ops/flink-sql:2.3.0-fluss-1.0.0
+bash examples/kind/load-image.sh "$ctx" "$CLIENT_IMAGE"
 ```
+
+적재 도구는 선택한 컨텍스트와 현재 Docker 엔진에 있는 kind의 클러스터 UID를 대조한다. 적재에 실패하면 화면에 표시한 경로의 tar 파일이 남는다. 오류를 확인한 뒤 같은 클러스터에 다시 적재한다. 성공한 뒤에 설치 단계로 간다.
 
 ## 기본값 1로 시작
 

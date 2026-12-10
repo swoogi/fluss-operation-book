@@ -1,0 +1,3 @@
+Deleting cluster "fluss-i1-mid-202454" ...
+Deleted nodes: ["fluss-i1-mid-202454-control-plane" "fluss-i1-mid-202454-worker" "fluss-i1-mid-202454-worker2" "fluss-i1-mid-202454-worker3"]
+clean

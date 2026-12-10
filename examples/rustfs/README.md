@@ -26,30 +26,32 @@ k() { kubectl --context "$ctx" -n fluss-remote "$@"; }
 
 ```bash
 export REMOTE_SQL_IMAGE=registry.example.org/books/remote-sql:2.3.0-fluss-1.0.0
-docker build -t "$REMOTE_SQL_IMAGE" -f "$base/Dockerfile.flink" "$base"
-docker push "$REMOTE_SQL_IMAGE"
+kubectl --context "$ctx" get nodes -L kubernetes.io/arch
+platforms=linux/amd64
+docker buildx build --platform "$platforms" --push -t "$REMOTE_SQL_IMAGE" \
+  -f "$base/Dockerfile.flink" "$base" &&
+  docker buildx imagetools inspect "$REMOTE_SQL_IMAGE"
 ```
 
-kind에서 실습할 때는 로컬 이미지 경로를 쓰고 해당 클러스터에 적재한다. 아래 `lab`은 이 실습을 위해 본인이 생성한 kind 클러스터의 이름이다.
+위의 `platforms`는 amd64 워커의 예다. SQL Pod가 배치될 후보가 모두 arm64이면 `linux/arm64`, 두 아키텍처가 섞여 있으면 `linux/amd64,linux/arm64`를 지원하는 Buildx 빌더를 사용하고 해당 목록을 지정한다. 게시한 이미지의 플랫폼을 후보 노드와 대조한다.
+
+kind에서 실습할 때는 로컬 이미지 경로를 쓰고 해당 클러스터에 적재한다. 전달 도구는 현재 `ctx`와 엔진의 kind가 같은 클러스터인지 확인한다. 적재가 실패하면 표시된 전송 파일을 보존한다.
 
 ```bash
 export REMOTE_SQL_IMAGE=fluss-ops/remote-sql:2.3.0-fluss-1.0.0
-docker build -t "$REMOTE_SQL_IMAGE" -f "$base/Dockerfile.flink" "$base"
-arch=$(kubectl --context "$ctx" get nodes \
-  -o jsonpath='{.items[0].status.nodeInfo.architecture}')
-archive=$(mktemp -d)
-docker save --platform "linux/$arch" "$REMOTE_SQL_IMAGE" -o "$archive/client.tar"
-kind load image-archive "$archive/client.tar" --name "$lab"
-rm "$archive/client.tar"
-rmdir "$archive"
+docker build -t "$REMOTE_SQL_IMAGE" -f "$base/Dockerfile.flink" "$base" &&
+  bash examples/kind/load-image.sh "$ctx" "$REMOTE_SQL_IMAGE"
 ```
 
 ## 저장소와 Fluss 설치
 
 [배포 스크립트](setup.sh)는 새 네임스페이스 `fluss-remote`를 생성하고 그 UID를 실행 기록에 남긴다. 같은 이름이 이미 사용 중이면 멈춘다. 실습 전용 Secret에 실행마다 무작위 비밀번호를 만들고 [RustFS](rustfs.yaml)와 ZooKeeper를 배포한다. object-client의 `rc mb`로 `fluss` 버킷을 만든 뒤 [차트 값](values.yaml)을 적용한다.
 
+아래 `domain`에는 1장에서 Pod의 DNS 검색 목록으로 확인한 클러스터 도메인을 넣는다. 설치기는 이 값을 ZooKeeper 주소와 두 서버의 광고 주소에 적용한다.
+
 ```bash
-bash "$base/setup.sh" "$ctx" "$out"
+domain=cluster.local
+bash "$base/setup.sh" "$ctx" "$out" "$domain"
 k get pods,svc,pvc
 k exec object-client -- rc ls lab
 ```
@@ -110,8 +112,13 @@ bash "$base/sql-pod.sh" "$ctx" recovered "$out"
 실습 네임스페이스와 그 PVC를 삭제하기 전에 필요한 로그를 호스트에 저장한다. 네임스페이스 전체가 정리 범위이므로 이 실습의 리소스만 배치한다.
 
 ```bash
-k logs tablet-server-0 > "$out/tablet.log"
-k logs deploy/rustfs > "$out/rustfs.log"
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-remote "$out" \
+  tablet-server-0 deployment/rustfs
+```
+
+로그 수집에 실패하면 출력에 표시된 디렉터리의 `.err`에서 이유를 확인한다. 필요한 로그를 다시 수집한 뒤, 정리를 결정하면 다음 블록을 실행한다.
+
+```bash
 bash "$base/cleanup.sh" "$out"
 ```
 

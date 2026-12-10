@@ -95,7 +95,7 @@ sql_file() {
 set -o pipefail
 sql_file "$first/sql/01-write.sql" 2>&1 | tee "$record/write.log"
 sql_file "$first/sql/02-read.sql" 2>&1 | tee "$record/before-read.log"
-bash "$base/observe-storage.sh" "$ctx" | tee "$record/before-storage.txt"
+bash "$base/observe-storage.sh" "$ctx" | tee "$record/before.txt"
 ```
 
 읽기 결과에서 `event_id=1`, `note=first-write`인 행을 확인한다. 관찰 도구는 Pod의 `data` 볼륨에서 claim 이름을 읽고, PVC의 `spec.volumeName`을 따라 PV의 UID와 `spec.claimRef.uid`를 출력한다. Pod 안에서는 방금 생성한 테이블의 로그 세그먼트를 찾는다. 테이블 ID는 실행 결과에 따라 달라지므로 경로에서 ID를 고정하지 않는다.
@@ -107,7 +107,6 @@ log_files() {
     sort
 }
 log_files | tee "$record/before-files.txt"
-k logs tablet-server-0 > "$record/before-tablet.log"
 ```
 
 `before-files.txt`에 상대 경로가 적어도 하나 있어야 한다. 표에 이벤트 한 건이 보여도 로컬 파일을 확인하지 못했으면 쓰기 완료, 올바른 네임스페이스·마운트·테이블 경로를 먼저 점검한다.
@@ -116,22 +115,24 @@ k logs tablet-server-0 > "$record/before-tablet.log"
 
 이 실습 전용 네임스페이스의 TabletServer Pod 하나를 삭제한다. StatefulSet과 PVC를 남겨 컨트롤러가 같은 순번의 Pod를 다시 만들게 한다. 각 대기는 이전 단계가 성공한 뒤 진행한다.
 
-```bash
-k delete pod tablet-server-0 --timeout=120s
-k wait --for=create pod/tablet-server-0 --timeout=120s
-k wait --for=condition=Ready pod/tablet-server-0 --timeout=180s
-```
-
-새 Pod가 준비되지 않으면 `k get pods,pvc`, `k describe pod tablet-server-0`, `k get events --sort-by=.metadata.creationTimestamp`에서 마운트와 스케줄링 오류를 확인한다. 컨테이너가 실행 중이라면 TabletServer 로그로 등록과 복구 상태를 살핀다.
-
-## 같은 자료를 다시 읽는다
+파일 비교까지 성공하면 같은 블록의 마지막 줄이 새 SQL 세션에서 이벤트를 조회한다. 실패 시 Pod 이벤트와 남은 파일을 확인한다.
 
 ```bash
-bash "$base/observe-storage.sh" "$ctx" | tee "$record/after-storage.txt"
-log_files | tee "$record/after-files.txt"
-sql_file "$first/sql/02-read.sql" 2>&1 | tee "$record/after-read.log"
-paste "$record/before-storage.txt" "$record/after-storage.txt"
-diff -u "$record/before-files.txt" "$record/after-files.txt"
+pod=tablet-server-0
+probe="$base/observe-storage.sh"
+sql="$first/sql"
+set -o pipefail
+test -s "$record/before-files.txt" &&
+  k logs "$pod" > "$record/before-tablet.log" &&
+  k delete pod "$pod" --timeout=120s &&
+  k wait --for=create pod/"$pod" --timeout=120s &&
+  k wait --for=condition=Ready pod/"$pod" --timeout=180s &&
+  bash "$probe" "$ctx" | tee "$record/after.txt" &&
+  python3 examples/tablet-pvc/check-replacement.py "$record" &&
+  log_files | tee "$record/after-files.txt" &&
+  test -s "$record/after-files.txt" &&
+  diff -u "$record/before-files.txt" "$record/after-files.txt" &&
+  sql_file "$sql/02-read.sql" 2>&1 | tee "$record/after-read.log"
 ```
 
 교체가 확인되려면 같은 이름의 Pod UID가 바뀌어야 한다. 같은 PVC UID와 PV UID가 유지되고 PV의 `claimRef.uid`가 이 PVC를 가리키는지 본다. 이번 단일 노드 실행에서 두 Pod는 같은 노드에 배치됐다. 같은 상대 경로의 로그와 같은 이벤트를 함께 확인한 뒤 결과를 해석한다. 워커 또는 디스크를 잃었을 때의 가용성과 백업 복구는 각각 다른 장애 조건이 필요하다.
@@ -139,11 +140,16 @@ diff -u "$record/before-files.txt" "$record/after-files.txt"
 ## 실습 정리
 
 ```bash
-k logs tablet-server-0 > "$record/after-tablet.log"
-k logs coordinator-server-0 > "$record/coordinator.log"
 pv=$(k get pvc data-tablet-server-0 -o jsonpath='{.spec.volumeName}')
 policy=$(kubectl --context "$ctx" get pv "$pv" \
   -o jsonpath='{.spec.persistentVolumeReclaimPolicy}')
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-pvc "$record" \
+  coordinator-server-0 tablet-server-0
+```
+
+로그 수집에 실패하면 출력에 표시된 디렉터리의 `.err`에서 이유를 확인한다. 필요한 로그를 다시 수집한 뒤, 정리를 결정하면 다음 블록을 실행한다.
+
+```bash
 bash "$base/cleanup.sh" "$record"
 ```
 

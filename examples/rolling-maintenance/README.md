@@ -31,9 +31,9 @@ docker build --platform "$platform" -t "$CLIENT_IMAGE" \
 docker pull --platform "$platform" apache/fluss:1.0.0
 docker pull --platform "$platform" zookeeper:3.9.2
 docker image save --platform "$platform" -o "$out/images.tar" \
-  "$CLIENT_IMAGE" apache/fluss:1.0.0 zookeeper:3.9.2
-kind load image-archive "$out/images.tar" --name "$lab"
-rm "$out/images.tar"
+  "$CLIENT_IMAGE" apache/fluss:1.0.0 zookeeper:3.9.2 &&
+  kind load image-archive "$out/images.tar" --name "$lab" &&
+  rm "$out/images.tar"
 ```
 
 일반 Kubernetes에서는 위 블록 대신 노드가 가져올 수 있는 SQL 이미지의 전체 주소를 `CLIENT_IMAGE`로 내보낸다. 1장에서 게시한 주소가 `client_image`에 있다면 `export CLIENT_IMAGE="$client_image"`를 실행한다. 두 환경 모두 이미지 준비가 끝난 뒤 아래 배포 명령을 실행한다.
@@ -58,6 +58,8 @@ python3 "$base/verify-read.py" "$out/read-900.txt" 900
 observe | tee "$out/before.json"
 bash "$base/health.sh" "$ctx" | tee "$out/health-before.txt"
 ```
+
+조회 판정기는 결과 표의 모든 행에서 ID와 note를 읽고, 닫는 선 다음에 표시된 SQL 완료 건수와 실제 행 수를 대조한다. 표가 중간에서 잘렸거나 값·순서·건수가 예상과 다르면 다음 교체 전에 해당 조회 기록을 확인한다.
 
 `create`는 세 버킷에 각각 복제본 세 개를 배치하고 쓰기 확인 방식을 `all`로 설정한다. 상태 변경을 동반하는 create와 각 INSERT는 빈 데이터베이스에서 한 번씩 실행한다. SQL 한 세션의 제한 시간은 150초다. `observe.py`는 검증용 테이블의 세 버킷과 서버 ID 0·1·2를 읽고 Pod UID·노드·PVC UID·PV 이름·PDB 허용량을 JSON으로 기록한다. 세 서버가 등록되고 테이블이 생긴 뒤 실행한다. 버킷 수나 서버 ID가 다른 클러스터에는 이 도구의 고정된 경로를 그대로 적용할 수 없다.
 

@@ -1,0 +1,1 @@
+inherited=registry.example.invalid/stale:9 loaded=fluss-ops/flink-sql:2.3.0-fluss-1.0.0 actual=fluss-ops/flink-sql:2.3.0-fluss-1.0.0

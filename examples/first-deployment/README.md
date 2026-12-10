@@ -50,7 +50,7 @@ grep -E 'zookeeper.address:|ADVERTISED_LISTENERS="CLIENT' \
   "$run_dir/rendered.yaml"
 ```
 
-전용 ZooKeeper의 주소는 `zk-zookeeper.$ns.svc.$domain:2181`로 끝나고 각 서버의 CLIENT 주소는 같은 도메인의 9124 포트를 사용해야 한다. 세 줄을 대조했으면 같은 옵션으로 릴리스를 설치한다. 후처리기는 이번 릴리스에 적용되므로 업그레이드할 때도 같은 옵션을 지정한다. 이후 실습에서 새로 설치하는 릴리스는 기본 도메인 `cluster.local`을 사용한다. 다른 도메인에서는 새 릴리스에도 해당 네임스페이스와 도메인을 지정해 렌더링한 주소를 다시 확인한다.
+전용 ZooKeeper의 주소는 `zk-zookeeper.$ns.svc.$domain:2181`로 끝나고 각 서버의 CLIENT 주소는 같은 도메인의 9124 포트를 사용해야 한다. 세 줄을 대조했으면 같은 옵션으로 릴리스를 설치한다. 후처리기는 이번 릴리스에 적용되므로 업그레이드할 때도 같은 옵션을 지정한다. 새 릴리스의 기본 도메인은 `cluster.local`이다. 3·5장 설치기에서는 확인한 도메인을 세 번째 인수로 전달한다. Helm을 직접 호출하는 장에서는 해당 네임스페이스와 도메인으로 세 주소를 다시 렌더링한다.
 
 ```bash
 helm install fluss "${chart[@]}" "${opts[@]}" \
@@ -68,23 +68,21 @@ CoordinatorServer와 TabletServer의 StatefulSet이 각각 `1/1`인지, 두 Pod�
 
 ```bash
 client_image=registry.example.org/books/flink-sql:2.3.0-fluss-1.0.0
-docker build -t "$client_image" -f "$base/Dockerfile.flink" "$base"
-docker push "$client_image"
+kubectl --context "$ctx" get nodes -L kubernetes.io/arch
+platforms=linux/amd64
+docker buildx build --platform "$platforms" --push -t "$client_image" \
+  -f "$base/Dockerfile.flink" "$base" &&
+  docker buildx imagetools inspect "$client_image"
 ```
 
-로컬 kind에 재현하는 경우에는 위 레지스트리 단계 대신 로컬 이미지를 해당 클러스터에 적재한다. `lab`에는 직접 준비한 kind 클러스터 이름을 지정한다. ZooKeeper와 Fluss 공개 이미지는 Kubernetes에서 가져온다. 부록의 기본 컨텍스트 이름은 `kind-클러스터이름`이다. 아래 `docker save --platform`은 Docker API 1.48 이상에서 지원한다. `docker version`에서 클라이언트와 엔진의 API 버전을 확인한다. [Docker image save](https://docs.docker.com/reference/cli/docker/image/save/#save-a-specific-platform---platform)
+위의 `platforms`는 amd64 워커의 예다. SQL Pod가 배치될 후보가 모두 arm64이면 `linux/arm64`, 두 아키텍처가 섞여 있으면 `linux/amd64,linux/arm64`를 지원하는 Buildx 빌더를 사용하고 해당 목록을 지정한다. 게시한 이미지의 플랫폼을 후보 노드와 대조한다.
+
+로컬 kind에 재현하는 경우에는 위 레지스트리 단계 대신 로컬 이미지를 해당 클러스터에 적재한다. 전달 도구는 `ctx`에서 클러스터 이름을 얻고 현재 엔진의 `kube-system` UID와 대조한다. 적재에 실패하면 표시된 전송 파일 경로와 오류를 확인한다. ZooKeeper와 Fluss 공개 이미지는 Kubernetes에서 가져온다. 부록의 기본 컨텍스트 이름은 `kind-클러스터이름`이다. 아래 `docker save --platform`은 Docker API 1.48 이상에서 지원한다. `docker version`에서 클라이언트와 엔진의 API 버전을 확인한다. [Docker image save](https://docs.docker.com/reference/cli/docker/image/save/#platform)
 
 ```bash
-lab=${ctx#kind-}
 client_image=fluss-ops/flink-sql:2.3.0-fluss-1.0.0
-docker build -t "$client_image" -f "$base/Dockerfile.flink" "$base"
-arch=$(kubectl --context "$ctx" get nodes \
-  -o jsonpath='{.items[0].status.nodeInfo.architecture}')
-archive=$(mktemp -d)
-docker save --platform "linux/$arch" "$client_image" -o "$archive/client.tar"
-kind load image-archive "$archive/client.tar" --name "$lab"
-rm "$archive/client.tar"
-rmdir "$archive"
+docker build -t "$client_image" -f "$base/Dockerfile.flink" "$base" &&
+  bash examples/kind/load-image.sh "$ctx" "$client_image"
 ```
 
 ## 클라이언트 Pod 배포
@@ -122,8 +120,13 @@ k exec -i flink-client -- timeout --kill-after=5s 180s \
 필요한 서버 로그와 출력을 호스트에 저장한 뒤 실행 기록의 컨텍스트와 UID에 해당하는 전용 네임스페이스를 정리한다. 로컬 kind 클러스터의 수명은 그 클러스터를 만든 환경 준비 절차에서 관리한다.
 
 ```bash
-k logs coordinator-server-0 > "$run_dir/coordinator.log"
-k logs tablet-server-0 > "$run_dir/tablet.log"
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-first "$run_dir" \
+  coordinator-server-0 tablet-server-0
+```
+
+로그 수집에 실패하면 출력에 표시된 디렉터리의 `.err`에서 이유를 확인한다. 필요한 로그를 다시 수집한 뒤, 정리를 결정하면 다음 블록을 실행한다.
+
+```bash
 bash "$base/cleanup.sh" "$run_dir"
 ```
 

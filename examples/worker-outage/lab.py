@@ -51,7 +51,8 @@ class Lab:
     def __init__(self, directory):
         self.out = Path(directory)
         self.ctx = (self.out / "kube-context").read_text().strip()
-        self.k = ["kubectl", "--context", self.ctx, "-n", NS]
+        self.k = ["kubectl", "--kubeconfig", str(self.out / "kubeconfig"),
+                  "--context", self.ctx, "-n", NS]
         uid = command(self.k + ["get", "namespace", NS, "-o", "jsonpath={.metadata.uid}"])
         if not uid or uid != (self.out / "namespace-uid").read_text().strip():
             raise ValueError("실습 네임스페이스 UID 불일치")
@@ -122,6 +123,11 @@ class Lab:
         kubeconfig = command(["kind", "get", "kubeconfig", "--name", lab])
         check = ["get", "ns", "kube-system", "-o", "jsonpath={.metadata.uid}"]
         direct = command(["kubectl", "--kubeconfig=/dev/stdin"] + check, input=kubeconfig)
+        if (self.out / "kind-cluster-uid").exists():
+            engine = command(["docker", "info", "--format", "{{.ID}}"]).strip()
+            if (engine != (self.out / "docker-engine-id").read_text().strip()
+                    or direct != (self.out / "kind-cluster-uid").read_text().strip()):
+                raise ValueError("시작할 때 기록한 Docker 엔진·클러스터와 다릅니다")
         if not direct or direct != command(self.k + check):
             raise ValueError("Docker의 kind와 kubectl 컨텍스트가 서로 다릅니다")
         return lab

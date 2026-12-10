@@ -2,10 +2,15 @@
 import csv
 from collections import Counter
 from pathlib import Path
-import re
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from sql_result import read_event_rows
+
 out = Path(sys.argv[1])
+exit_code = out / "probe-exit-code"
+if exit_code.exists() and exit_code.read_text().strip() != "0":
+    raise SystemExit("관측 프로세스가 정상 종료되지 않았습니다. 부분 표본을 보존하세요.")
 attempts = {}
 seen = Counter()
 polls = Counter()
@@ -21,12 +26,7 @@ with (out / "probe.tsv").open() as source:
         elif event["op"] == "row" and event_id >= 810000:
             seen[event_id, event["detail"]] += 1
 
-final = (out / "probe-final.txt").read_text()
-if "[ERROR]" in final or "rows in set" not in final and "row in set" not in final:
-    sys.exit("Fresh SQL result incomplete. Inspect probe-final.txt.")
-rows = Counter(
-    (int(i), value.strip()) for i, value in re.findall(r"^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|$", final, re.M)
-)
+rows = Counter((int(i), note) for i, note in read_event_rows(out / "probe-final.txt"))
 confirmed = {(i, f"probe-{i}") for i, status in attempts.items() if status == "ok"}
 possible = {(i, f"probe-{i}") for i in attempts}
 statuses = Counter(attempts.values())

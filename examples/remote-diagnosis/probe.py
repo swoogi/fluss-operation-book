@@ -1,5 +1,6 @@
 """Run a bounded Flink query in a new Pod and compare offsets and event IDs."""
 import argparse
+import fcntl
 from datetime import datetime, timezone
 import json
 import os
@@ -16,6 +17,7 @@ p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("run_dir", type=Path)
 p.add_argument("phase", choices=["before", "incident", "after"])
 p.add_argument("window", choices=["baseline", "history", "recent"])
+p.add_argument("--retry", action="store_true", help="복구 후 실패한 조회 하나를 보존하고 다시 실행")
 a = p.parse_args()
 out = a.run_dir
 ctx = (out / "kube-context").read_text().strip()
@@ -35,13 +37,39 @@ if a.window != "baseline":
     query = query.replace("BOUNDARY_MS", str(boundary["timestamp_ms"]))
 sql += query
 directory = out / (a.phase + "-" + a.window)
+# A single reader owns this phase even when two terminals request a retry.
+lock = (out / ("." + directory.name + ".lock")).open("a")
+try:
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    sys.exit("같은 구간의 reader가 이미 실행 중입니다.")
+if a.retry:
+    if a.phase != "after" or not directory.is_dir() or (directory / "result.json").exists():
+        sys.exit("--retry는 복구 후 미완료 조회에만 사용하세요.")
+    archive = directory.with_name(f"{directory.name}.failed-{uuid.uuid4().hex[:12]}")
+    directory.rename(archive)
+    print("이전 시도 보존:", archive, flush=True)
+elif directory.exists():
+    sys.exit(f"{directory}: 기존 표본이 있습니다. 실패한 복구 조회는 --retry로 다시 실행하세요.")
 directory.mkdir()
 (directory / "query.sql").write_text(sql)
 pod = "diag-" + a.window + "-" + uuid.uuid4().hex[:8]
 image = os.environ.get("REMOTE_SQL_IMAGE", "fluss-ops/remote-sql:2.3.0-fluss-1.0.0")
 def kubectl(*args, **kw):
-    return subprocess.run(k + list(args), check=True, timeout=kw.pop("timeout", 30),
-                          text=True, **kw)
+    if not kw.get("capture_output"):
+        kw["stderr"] = subprocess.PIPE
+    try:
+        return subprocess.run(k + list(args), check=True, timeout=kw.pop("timeout", 30),
+                              text=True, **kw)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        details = error.stderr or str(error)
+        if isinstance(details, bytes):
+            details = details.decode(errors="replace")
+        with (directory / "kubectl-errors.txt").open("a") as failures:
+            print("kubectl", *args[:3], details.strip(), sep=" ", file=failures)
+        print(details.strip(), file=sys.stderr)
+        raise
+(directory / "reader-name").write_text(pod + "\n")
 kubectl("run", pod, "--image=" + image, "--image-pull-policy=IfNotPresent",
         "--restart=Never", "--command", "--", "sleep", "infinity")
 try:
@@ -114,7 +142,9 @@ try:
         if rows != expected:
             sys.exit(f"범위 불일치: expected={expected} observed={rows}")
         status.update(result="read", rows=rows)
-    (directory / "result.json").write_text(json.dumps(status, indent=2) + "\n")
+    pending = directory / "result.tmp"
+    pending.write_text(json.dumps(status, indent=2) + "\n")
+    pending.replace(directory / "result.json")
     print(json.dumps(status))
 finally:
     kubectl("delete", "pod", pod, "--grace-period=1", "--timeout=60s", timeout=70)

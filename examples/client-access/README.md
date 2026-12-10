@@ -16,13 +16,16 @@ export CLIENT_IMAGE="${client_image:?게시한 이미지 주소를 client_image�
 
 저장소 루트에서 같은 Bash 세션을 사용한다. 이 장의 전용 네임스페이스는 `fluss-access`다. 비어 있는 새 환경에서 시작하며 실습 종료 시 네임스페이스 안의 Secret, 데이터, Pod를 삭제한다. 준비 도구는 기존 네임스페이스가 있으면 중지한다. 실행 로그에는 비밀번호를 출력하지 않도록 SQL 밖에서 JAAS 파일을 읽는다. 원본 서버·클라이언트 로그는 개인 작업 디렉터리에 보존한다.
 
+아래 `domain`에는 1장에서 Pod의 DNS 검색 목록으로 확인한 클러스터 도메인을 넣는다. 설치기는 이 값을 ZooKeeper 주소와 두 서버의 광고 주소에 적용한다.
+
 ```bash
 ctx=$(kubectl config current-context)
 kubectl --context "$ctx" cluster-info
 base=examples/client-access
 mkdir -p .local
 out=$(mktemp -d "$PWD/.local/access.XXXXXXXX")
-bash "$base/setup.sh" "$ctx" "$out"
+domain=cluster.local
+bash "$base/setup.sh" "$ctx" "$out" "$domain"
 k() { kubectl --context "$ctx" -n fluss-access "$@"; }
 ```
 
@@ -71,8 +74,13 @@ session reader read     2>&1 | tee "$out/after-read.log"
 [회수 SQL](sql/revoke.sql)은 같은 테이블, 같은 reader의 READ만 제거한다. 새 세션에서 DESCRIBE는 유지되고 데이터 조회는 다시 거부되어야 한다. 권한 변경 직후 관찰이 기대와 다르면 관리자가 ACL을 재조회하고 서버 로그에서 반영 시점을 확인한다. 각 단계의 로그를 위 파일명으로 저장했다면 `python3 "$base/verify-results.py" "$out"`로 ACL 목록, 로그인 오류, 두 스키마 조회, 거부 두 건과 허용된 한 행을 함께 확인한다. 이 검사는 데이터를 변경하지 않는다. 별도 권한을 추가하기 전에 접속한 컨텍스트·네임스페이스·카탈로그와 요청 신원을 대조한다.
 
 ```bash
-k logs coordinator-server-0 > "$out/coordinator.log"
-k logs tablet-server-0 > "$out/tablet.log"
+bash examples/first-deployment/collect-logs.sh "$ctx" fluss-access "$out" \
+  coordinator-server-0 tablet-server-0
+```
+
+로그 수집에 실패하면 출력에 표시된 디렉터리의 `.err`에서 이유를 확인한다. 필요한 로그를 다시 수집한 뒤, 정리를 결정하면 다음 블록을 실행한다.
+
+```bash
 bash "$base/cleanup.sh" "$out"
 ```
 

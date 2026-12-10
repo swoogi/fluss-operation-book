@@ -2,6 +2,7 @@
 import argparse
 import json
 import signal
+import sys
 import subprocess
 import threading
 import time
@@ -29,6 +30,23 @@ def finish_restored(lab, ledger):
             raise RuntimeError("새 복구 확인 요청 1006 미확정: 요청·서버 로그 보존")
     if not fresh_read(lab, "read-final"):
         raise RuntimeError("최종 조회 실패: 출력 보존 후 조회 재개 가능")
+
+
+def restart_worker(lab, cid):
+    # A full log disk must not prevent the already identified worker from starting.
+    def log_event(action):
+        try:
+            lab.event(action=action)
+        except OSError as error:
+            print(f"{action} 기록 실패: {error}", file=sys.stderr)
+            return error
+
+    original_error = sys.exc_info()[1]
+    first_error = log_event("start-request")
+    command(["docker", "start", cid], timeout=45)
+    last_error = log_event("start-returned")
+    if original_error is None and (first_error or last_error):
+        raise first_error or last_error
 
 
 def main():
@@ -117,9 +135,7 @@ def main():
                     raise RuntimeError("워커 중단 구간에 ISR 2 또는 SQL 성공 판정 미도달")
                 node_down.wait(max(0, 75 - (time.monotonic() - stopped_at)))
             finally:
-                lab.event(action="start-request")
-                command(["docker", "start", cid], timeout=45)
-                lab.event(action="start-returned")
+                restart_worker(lab, cid)
             if not recovered.wait(150):
                 raise RuntimeError("150초 내 Node Ready=True·ISR 3 회복 실패")
             if not (lab.write(1004, "restored") and lab.read("read-final", "restored")):

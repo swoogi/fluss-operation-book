@@ -58,11 +58,18 @@ case "$action" in
     ' sh "$remote"; then complete=1; fi
     in_pod cat "$remote/events.tsv" > "$out/probe.tsv"
     in_pod cat "$remote/client.log" > "$out/probe-client.log"
-    [[ $complete == 1 && $(in_pod cat "$remote/exit-code") == 0 ]] ||
+    if [[ $complete == 1 ]]; then
+      in_pod cat "$remote/exit-code" > "$out/probe-exit-code"
+    else
+      echo incomplete > "$out/probe-exit-code"
+    fi
+    [[ $(cat "$out/probe-exit-code") == 0 ]] ||
       { echo '관찰 도구 종료 상태를 확인하세요. 수집한 파일을 보존합니다.' >&2; exit 1; }
     ;;
   verify)
-    [[ -s "$out/probe.tsv" ]]
+    [[ -s "$out/probe.tsv" && -f "$out/probe-exit-code" &&
+       $(cat "$out/probe-exit-code") == 0 ]] ||
+      { echo "정상 종료된 연속 관측 기록이 필요합니다." >&2; exit 1; }
     {
       cat "$base/../steady-state/sql/connect.sql"
       echo 'SELECT event_id, note FROM ops.scale_events WHERE event_id >= 810000 ORDER BY event_id;'

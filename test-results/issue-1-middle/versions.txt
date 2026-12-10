@@ -1,0 +1,12 @@
+Docker 28.4.0
+kind v0.33.0 go1.26.7 darwin/arm64
+v3.22.2+g408a021
+Client Version: v1.36.4
+Kustomize Version: v5.8.1
+Server Version: v1.36.4
+javac 27.0.1.1
+NAME                                STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION             CONTAINER-RUNTIME
+fluss-i1-mid-202454-control-plane   Ready    control-plane   33s   v1.36.4   10.100.0.3    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-64-generic (arm64)   containerd://2.3.4
+fluss-i1-mid-202454-worker          Ready    <none>          18s   v1.36.4   10.100.0.5    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-64-generic (arm64)   containerd://2.3.4
+fluss-i1-mid-202454-worker2         Ready    <none>          18s   v1.36.4   10.100.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-64-generic (arm64)   containerd://2.3.4
+fluss-i1-mid-202454-worker3         Ready    <none>          18s   v1.36.4   10.100.0.4    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-64-generic (arm64)   containerd://2.3.4

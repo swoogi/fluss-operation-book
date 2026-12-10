@@ -5,7 +5,7 @@
 한국어판과 영문판에서 함께 사용하는 Helm 값, Kubernetes 매니페스트, SQL, 실습 스크립트와 관찰 기록이다. 책에 표시한 태그를 받으면 같은 예제를 실행할 수 있다.
 
 ```bash
-git clone --branch labs-2026-12-10-r2 --depth 1 \
+git clone --branch labs-2026-12-10-r3 --depth 1 \
   https://github.com/swoogi/fluss-operation-book.git
 cd fluss-operation-book
 git describe --tags --exact-match
@@ -16,6 +16,7 @@ macOS에서는 Colima, Windows에서는 WSL 2 Ubuntu의 Bash를 사용한다. �
 - [2장 PVC 용량 산정과 Pod 교체](examples/tablet-pvc/README.md)
 - [8장 TabletServer 한 대 증설 및 복제본 재배치](examples/scale-rebalance/README.md)
 - [11장 원격 데이터 경로 장애·복구](examples/remote-diagnosis/README.md)
-- [Intel WSL 2에서 실행한 단계와 결과](test-results/2026-12-10-wsl2-example-fixes.md)
+- [이번 판본의 kind 정상·실패 재검증](test-results/issue-1/README.md)
+- [이전 판본에서 확인한 Intel WSL 2 실습 범위](test-results/2026-12-10-wsl2-example-fixes.md)
 
 각 장의 정리 명령은 실습 네임스페이스의 데이터를 삭제한다. 정리 전에 필요한 로그와 측정값을 호스트에 보관한다.
