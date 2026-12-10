@@ -1,0 +1,79 @@
+{
+  "start_utc": "2026-12-08T04:12:54+00:00",
+  "end_utc": "2026-12-08T04:12:55+00:00",
+  "table_id": 0,
+  "pdb_allowed": 1,
+  "servers": {
+    "0": {
+      "pod": "tablet-server-0",
+      "uid": "e09ccf5c-b0b4-435b-9d74-274c7f596b9a",
+      "node": "fluss-roll-130905-worker3",
+      "ready": true,
+      "claim": "data-tablet-server-0",
+      "claim_uid": "f78d7608-13b4-4b91-9d4c-e1d50369f952",
+      "pv": "pvc-f78d7608-13b4-4b91-9d4c-e1d50369f952",
+      "bound": true
+    },
+    "1": {
+      "pod": "tablet-server-1",
+      "uid": "af3fbccc-cf41-4e64-9337-aa2533196568",
+      "node": "fluss-roll-130905-worker2",
+      "ready": true,
+      "claim": "data-tablet-server-1",
+      "claim_uid": "2ab16306-182b-4ac8-b709-102fe582023a",
+      "pv": "pvc-2ab16306-182b-4ac8-b709-102fe582023a",
+      "bound": true
+    },
+    "2": {
+      "pod": "tablet-server-2",
+      "uid": "10e75169-4542-4089-8c06-28fc74249619",
+      "node": "fluss-roll-130905-worker",
+      "ready": true,
+      "claim": "data-tablet-server-2",
+      "claim_uid": "e2ac36c3-3e0d-48e0-ac76-76b6a45ff574",
+      "pv": "pvc-e2ac36c3-3e0d-48e0-ac76-76b6a45ff574",
+      "bound": true
+    }
+  },
+  "buckets": {
+    "0": {
+      "replicas": [
+        0,
+        1,
+        2
+      ],
+      "leader": 0,
+      "isr": [
+        0,
+        1,
+        2
+      ]
+    },
+    "1": {
+      "replicas": [
+        2,
+        0,
+        1
+      ],
+      "leader": 0,
+      "isr": [
+        0,
+        1,
+        2
+      ]
+    },
+    "2": {
+      "replicas": [
+        1,
+        2,
+        0
+      ],
+      "leader": 1,
+      "isr": [
+        1,
+        0,
+        2
+      ]
+    }
+  }
+}

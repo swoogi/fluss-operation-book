@@ -1,0 +1,20 @@
+disposable 713a6ac29e219182d351573bcc77dd26db759ffbaa759343327a642735eb06ff
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop0           40939    46     39910       1% /var/local-path-provisioner
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop0           40939    46     39910       1% /var/local-path-provisioner
+loop 연결이 남음: /var/lib/fluss-capacity-lab/tablet.img
+held after umount returns 1
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop0           40939    46     39910       1% /var/local-path-provisioner
+released /dev/loop0
+no owned mount to release
+/dev/loop0: [1048706]:2359711 (/var/lib/fluss-capacity-lab/tablet.img)
+마운트되지 않은 파일의 loop 연결이 남음: /var/lib/fluss-capacity-lab/tablet.img
+attached returns 1
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop0           40939    46     39910       1% /var/local-path-provisioner
+simulated lookup rc=17
+loop 연결 조회 실패: /var/lib/fluss-capacity-lab/tablet.img
+query-error returns 1
+no owned mount to release

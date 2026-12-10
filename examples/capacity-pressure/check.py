@@ -1,0 +1,57 @@
+"""Compare four saved snapshots and the bounded SQL reads before and after growth."""
+import json
+from pathlib import Path
+import re
+import sys
+
+out = Path(sys.argv[1])
+phases = ["baseline", "batch-1", "batch-2", "grown"]
+snaps = [json.loads((out / (p + ".json")).read_text()) for p in phases]
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit(message)
+
+
+by_node = []
+for p, snap in zip(phases, snaps):
+    require(snap["table_id"] == snaps[0]["table_id"] and
+            set(snap["replicas"]) == set(snaps[0]["replicas"]), p + ": 테이블/할당 변경")
+    servers = {r["worker"]: r for r in snap["servers"]}
+    require(len(servers) == len({r["filesystem"] for r in servers.values()}) == 3,
+            p + ": 독립 파일시스템 세 개가 필요합니다")
+    require(len(snap["replicas"]) == 2 and set(snap["isr"]) == set(snap["replicas"])
+            and snap["leader"] in snap["isr"], p + ": 버킷 상태를 확인하세요")
+    require(len([v for v in servers.values() if v["bucket_replica"]]) == 2,
+            p + ": 두 워커에 복제본이 있어야 합니다")
+    by_node.append(servers)
+
+selected = min((v for v in by_node[2].values() if v["bucket_replica"]),
+               key=lambda v: v["available_bytes"])["worker"]
+for node in by_node[0]:
+    rows = [m[node] for m in by_node]
+    a, b, c, d = rows
+    for key in ["pod_uid", "pv", "filesystem", "bucket_replica"]:
+        require(len({r[key] for r in rows}) == 1, f"{node}: {key} 변경")
+    sizes = [r["log_bytes"] for r in rows]
+    free = [r["available_bytes"] for r in rows]
+    if a["bucket_replica"]:
+        require(sizes[0] < sizes[1] < sizes[2] == sizes[3],
+                f"{node}: 할당된 버킷 로그의 두 차례 증가 확인")
+        require(free[0] > free[1] > free[2], f"{node}: 입력 후 가용 공간 감소 확인")
+    else:
+        require(sizes == [0, 0, 0, 0], f"{node}: 할당되지 않은 버킷의 파일 확인")
+    if node == selected:
+        require(free[3] > free[2] and d["total_bytes"] > c["total_bytes"],
+                f"{node}: 확장 후 df 변화 확인")
+    else:
+        require(d["total_bytes"] == c["total_bytes"], f"{node}: 제어 워커 용량 변경")
+    print(node, "log_bytes", *sizes, "available_bytes", *free)
+
+for phase in ["before", "after"]:
+    text = (out / f"read-{phase}.txt").read_text()
+    row = r"^\|\s*32768\s*\|\s*32768\s*\|\s*1\s*\|\s*32768\s*\|\s*0\s*\|$"
+    require("[ERROR]" not in text and re.search(row, text, re.M),
+            phase + ": 32768개 고유 ID·예상 payload 필요")
+print("grew", selected, "all 32768 IDs and payloads matched before and after")

@@ -1,0 +1,8 @@
+table=probe_archive-0 bucket=0
+remote:
+remote-data/log/ops/probe_archive-0/0/6d43bc11-13ef-4b48-a88e-0761e80e4b00/00000000000000000000.log
+remote-data/log/ops/probe_archive-0/0/823e9f33-01c5-462d-9bfa-6fabe45f7831/00000000000000000020.log
+remote-data/log/ops/probe_archive-0/0/9317fe33-e074-44b7-98b0-1f6ba943045a/00000000000000000010.log
+local:
+/tmp/fluss/data/ops/probe_archive-0/log-0/00000000000000000030.log
+remote_offset_zero=yes local_offset_zero=no

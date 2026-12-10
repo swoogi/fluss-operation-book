@@ -1,0 +1,67 @@
+2026-12-09T13:39:17Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-09T13:39:19Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=1 numReplicas=9 inSyncReplicas=6 numLeaderReplicas=3 activeLeaderReplicas=3
+command terminated with exit code 1
+2026-12-09T13:39:22Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=1 numReplicas=9 inSyncReplicas=6 numLeaderReplicas=3 activeLeaderReplicas=3
+command terminated with exit code 1
+2026-12-09T13:39:26Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-09T13:39:29Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-09T13:39:33Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-09T13:39:36Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-09T13:39:39Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-09T13:39:43Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-09T13:39:46Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-09T13:39:50Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-09T13:39:53Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-09T13:39:57Z
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3

@@ -1,0 +1,79 @@
+{
+  "start_utc": "2026-12-09T13:39:09+00:00",
+  "end_utc": "2026-12-09T13:39:10+00:00",
+  "table_id": 0,
+  "pdb_allowed": 1,
+  "servers": {
+    "0": {
+      "pod": "tablet-server-0",
+      "uid": "ffe382ac-9b64-4324-9789-d53d90bb1637",
+      "node": "fluss-ch01-20261209223527-71458-worker",
+      "ready": true,
+      "claim": "data-tablet-server-0",
+      "claim_uid": "3cc7c71f-d5d5-42e2-8ccc-2f187eeddafe",
+      "pv": "pvc-3cc7c71f-d5d5-42e2-8ccc-2f187eeddafe",
+      "bound": true
+    },
+    "1": {
+      "pod": "tablet-server-1",
+      "uid": "38ff49a9-bd3e-481b-98e0-a55d811c4c51",
+      "node": "fluss-ch01-20261209223527-71458-worker2",
+      "ready": true,
+      "claim": "data-tablet-server-1",
+      "claim_uid": "3402c203-0408-4766-93b0-f95286f82332",
+      "pv": "pvc-3402c203-0408-4766-93b0-f95286f82332",
+      "bound": true
+    },
+    "2": {
+      "pod": "tablet-server-2",
+      "uid": "90df03ac-3cd0-4c91-af89-6621891decb3",
+      "node": "fluss-ch01-20261209223527-71458-worker3",
+      "ready": true,
+      "claim": "data-tablet-server-2",
+      "claim_uid": "91e2bc1a-ac86-4e76-9a3f-ea42d6da132c",
+      "pv": "pvc-91e2bc1a-ac86-4e76-9a3f-ea42d6da132c",
+      "bound": true
+    }
+  },
+  "buckets": {
+    "0": {
+      "replicas": [
+        2,
+        1,
+        0
+      ],
+      "leader": 2,
+      "isr": [
+        2,
+        1,
+        0
+      ]
+    },
+    "1": {
+      "replicas": [
+        1,
+        0,
+        2
+      ],
+      "leader": 1,
+      "isr": [
+        1,
+        0,
+        2
+      ]
+    },
+    "2": {
+      "replicas": [
+        0,
+        2,
+        1
+      ],
+      "leader": 0,
+      "isr": [
+        0,
+        2,
+        1
+      ]
+    }
+  }
+}

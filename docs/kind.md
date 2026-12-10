@@ -1,0 +1,62 @@
+# 로컬 실습 환경 · Local kind setup
+
+macOS에서는 Colima 프로필의 Docker 컨텍스트를, Windows에서는 WSL 2 Ubuntu의 Linux Docker Engine을 사용한다. Run these commands in Bash from the repository root. Install Docker with Buildx, kind, kubectl, [Helm 3](https://helm.sh/docs/v3/intro/install/) and Python 3.9+. The labs use Docker API 1.48 or later for platform-specific image archives.
+
+```bash
+docker context ls
+docker info
+docker buildx version
+helm version --short
+```
+
+Colima가 실행 중인데 Docker가 다른 엔진을 가리키면 프로필의 이름을 확인한다. For the default Colima profile, run `export DOCKER_CONTEXT=colima` in this shell and retry `docker info`. Helm’s reported version should start with `v3.`.
+
+## 단일 노드 / Single node
+
+새 실습마다 아래 블록으로 독립된 이름과 kubeconfig를 만든다. Start each cluster with a fresh name and its own kubeconfig.
+
+```bash
+lab="fluss-ch01-$(date +%Y%m%d%H%M%S)-$$"
+mkdir -p .local
+preface_dir="$PWD/.local/$lab"
+mkdir "$preface_dir"
+docker context show > "$preface_dir/docker-context"
+export KIND_EXPERIMENTAL_PROVIDER=docker
+export KUBECONFIG="$preface_dir/kubeconfig"
+```
+
+작은 환경을 사용할 때 실행한다. Run this for the single-node labs.
+
+```bash
+kind create cluster --name "$lab" --config examples/kind/small.yaml \
+  --kubeconfig "$KUBECONFIG" --wait 180s
+```
+
+## 세 워커 클러스터로 전환하기
+
+4·8·9장은 위의 이름·kubeconfig 준비 블록 뒤에 이 생성 명령을 사용한다. For chapters 4, 8 and 9, use the fresh name and kubeconfig setup above and select this three-worker configuration.
+
+```bash
+kind create cluster --name "$lab" --config examples/kind/multi-worker.yaml \
+  --image kindest/node:v1.36.4 --kubeconfig "$KUBECONFIG" --wait 180s
+```
+
+## 준비 확인 · Readiness
+
+```bash
+kubectl wait --for=condition=Ready node --all --timeout=120s
+kubectl get nodes
+kubectl -n kube-system rollout status daemonset/kube-proxy --timeout=120s
+kubectl -n kube-system rollout status deployment/coredns --timeout=120s
+```
+
+같은 셸에서 장별 예제로 이동한다. Continue with the chapter README in this shell. If systemd or kube-proxy reports “too many open files” on WSL 2, inspect the Docker host’s inotify limits. See the [kind troubleshooting guide](https://kind.sigs.k8s.io/docs/user/known-issues/#pod-errors-due-to-too-many-open-files) and the [WSL 2 run](../test-results/2026-12-10-wsl2-example-fixes.md).
+
+## 정리 · Cleanup
+
+장별 실습과 로그 보존을 마친 다음 실행한다. After the chapter’s own cleanup, export cluster logs and delete the dedicated cluster.
+
+```bash
+kind export logs "$preface_dir/logs" --name "$lab"
+bash examples/ch01-kind/cleanup.sh "$preface_dir"
+```

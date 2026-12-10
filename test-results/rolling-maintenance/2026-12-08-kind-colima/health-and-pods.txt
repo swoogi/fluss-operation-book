@@ -1,0 +1,184 @@
+[health-before.txt]
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+
+[evict-2.txt]
+bucket=0 leader=0 isr=[0, 1, 2] otherISR=[0, 1]
+bucket=1 leader=2 isr=[0, 1, 2] otherISR=[0, 1]
+bucket=2 leader=1 isr=[0, 1, 2] otherISR=[0, 1]
+PASS server=2 pod=tablet-server-2 uid=2e6d0570-1f6d-4130-b999-35d281113331
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+{"kind":"Status","apiVersion":"v1","metadata":{},"status":"Success","code":201}
+
+[during-2.txt]
+2026-12-08T04:12:05Z
+[readiness-check] status=1 numReplicas=9 inSyncReplicas=6 numLeaderReplicas=3 activeLeaderReplicas=3
+command terminated with exit code 1
+2026-12-08T04:12:09Z
+[readiness-check] status=1 numReplicas=9 inSyncReplicas=6 numLeaderReplicas=3 activeLeaderReplicas=3
+command terminated with exit code 1
+2026-12-08T04:12:12Z
+[readiness-check] status=1 numReplicas=9 inSyncReplicas=6 numLeaderReplicas=3 activeLeaderReplicas=3
+command terminated with exit code 1
+2026-12-08T04:12:16Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:12:19Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:12:23Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:12:26Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:12:30Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:12:33Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:12:37Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:12:40Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:12:43Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+
+[pod-2.txt]
+2026-12-08T04:12:05Z tablet-server-2 2e6d0570-1f6d-4130-b999-35d281113331 True
+2026-12-08T04:12:08Z tablet-server-2 2e6d0570-1f6d-4130-b999-35d281113331 True
+2026-12-08T04:12:10Z tablet-server-2 2e6d0570-1f6d-4130-b999-35d281113331 True
+2026-12-08T04:12:12Z tablet-server-2 10e75169-4542-4089-8c06-28fc74249619 False
+2026-12-08T04:12:14Z tablet-server-2 10e75169-4542-4089-8c06-28fc74249619 False
+2026-12-08T04:12:16Z tablet-server-2 10e75169-4542-4089-8c06-28fc74249619 False
+2026-12-08T04:12:18Z tablet-server-2 10e75169-4542-4089-8c06-28fc74249619 False
+2026-12-08T04:12:20Z tablet-server-2 10e75169-4542-4089-8c06-28fc74249619 False
+2026-12-08T04:12:22Z tablet-server-2 10e75169-4542-4089-8c06-28fc74249619 False
+2026-12-08T04:12:24Z tablet-server-2 10e75169-4542-4089-8c06-28fc74249619 False
+2026-12-08T04:12:26Z tablet-server-2 10e75169-4542-4089-8c06-28fc74249619 False
+2026-12-08T04:12:28Z tablet-server-2 10e75169-4542-4089-8c06-28fc74249619 False
+2026-12-08T04:12:30Z tablet-server-2 10e75169-4542-4089-8c06-28fc74249619 True
+
+[health-2.txt]
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+
+[check-2.txt]
+bucket=0 leader=0 isr=[0, 1, 2] otherISR=[0, 1]
+bucket=1 leader=0 isr=[0, 1, 2] otherISR=[0, 1]
+bucket=2 leader=1 isr=[0, 1, 2] otherISR=[0, 1]
+PASS server=2 pod=tablet-server-2 uid=10e75169-4542-4089-8c06-28fc74249619
+
+[evict-1.txt]
+bucket=0 leader=0 isr=[0, 1, 2] otherISR=[0, 2]
+bucket=1 leader=0 isr=[0, 1, 2] otherISR=[0, 2]
+bucket=2 leader=1 isr=[0, 1, 2] otherISR=[0, 2]
+PASS server=1 pod=tablet-server-1 uid=af3fbccc-cf41-4e64-9337-aa2533196568
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+{"kind":"Status","apiVersion":"v1","metadata":{},"status":"Success","code":201}
+
+[during-1.txt]
+2026-12-08T04:12:58Z
+[readiness-check] status=1 numReplicas=9 inSyncReplicas=6 numLeaderReplicas=3 activeLeaderReplicas=3
+command terminated with exit code 1
+2026-12-08T04:13:01Z
+[readiness-check] status=1 numReplicas=9 inSyncReplicas=6 numLeaderReplicas=3 activeLeaderReplicas=3
+command terminated with exit code 1
+2026-12-08T04:13:05Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:13:08Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:13:11Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:13:15Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:13:18Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:13:22Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:13:25Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:13:29Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:13:32Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:13:35Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+
+[pod-1.txt]
+2026-12-08T04:12:58Z tablet-server-1 af3fbccc-cf41-4e64-9337-aa2533196568 True
+2026-12-08T04:13:00Z tablet-server-1 af3fbccc-cf41-4e64-9337-aa2533196568 True
+2026-12-08T04:13:02Z tablet-server-1 af3fbccc-cf41-4e64-9337-aa2533196568 True
+2026-12-08T04:13:04Z tablet-server-1 5923c768-bce9-46f2-9f1e-3b54869c1ce3 False
+2026-12-08T04:13:06Z tablet-server-1 5923c768-bce9-46f2-9f1e-3b54869c1ce3 False
+2026-12-08T04:13:08Z tablet-server-1 5923c768-bce9-46f2-9f1e-3b54869c1ce3 False
+2026-12-08T04:13:10Z tablet-server-1 5923c768-bce9-46f2-9f1e-3b54869c1ce3 False
+2026-12-08T04:13:12Z tablet-server-1 5923c768-bce9-46f2-9f1e-3b54869c1ce3 False
+2026-12-08T04:13:15Z tablet-server-1 5923c768-bce9-46f2-9f1e-3b54869c1ce3 False
+2026-12-08T04:13:17Z tablet-server-1 5923c768-bce9-46f2-9f1e-3b54869c1ce3 False
+2026-12-08T04:13:19Z tablet-server-1 5923c768-bce9-46f2-9f1e-3b54869c1ce3 False
+2026-12-08T04:13:21Z tablet-server-1 5923c768-bce9-46f2-9f1e-3b54869c1ce3 False
+2026-12-08T04:13:23Z tablet-server-1 5923c768-bce9-46f2-9f1e-3b54869c1ce3 True
+
+[health-1.txt]
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+
+[check-1.txt]
+bucket=0 leader=0 isr=[0, 1, 2] otherISR=[0, 2]
+bucket=1 leader=0 isr=[0, 1, 2] otherISR=[0, 2]
+bucket=2 leader=2 isr=[0, 1, 2] otherISR=[0, 2]
+PASS server=1 pod=tablet-server-1 uid=5923c768-bce9-46f2-9f1e-3b54869c1ce3
+
+[evict-0.txt]
+bucket=0 leader=0 isr=[0, 1, 2] otherISR=[1, 2]
+bucket=1 leader=0 isr=[0, 1, 2] otherISR=[1, 2]
+bucket=2 leader=2 isr=[0, 1, 2] otherISR=[1, 2]
+PASS server=0 pod=tablet-server-0 uid=e09ccf5c-b0b4-435b-9d74-274c7f596b9a
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+{"kind":"Status","apiVersion":"v1","metadata":{},"status":"Success","code":201}
+
+[during-0.txt]
+2026-12-08T04:13:51Z
+[readiness-check] status=1 numReplicas=9 inSyncReplicas=6 numLeaderReplicas=3 activeLeaderReplicas=3
+command terminated with exit code 1
+2026-12-08T04:13:54Z
+[readiness-check] status=1 numReplicas=9 inSyncReplicas=6 numLeaderReplicas=3 activeLeaderReplicas=3
+command terminated with exit code 1
+2026-12-08T04:13:57Z
+[readiness-check] status=1 numReplicas=9 inSyncReplicas=6 numLeaderReplicas=3 activeLeaderReplicas=3
+command terminated with exit code 1
+2026-12-08T04:14:01Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:14:04Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:14:08Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:14:11Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:14:15Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:14:18Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:14:21Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:14:25Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+2026-12-08T04:14:28Z
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+
+[pod-0.txt]
+2026-12-08T04:13:51Z tablet-server-0 e09ccf5c-b0b4-435b-9d74-274c7f596b9a True
+2026-12-08T04:13:53Z tablet-server-0 e09ccf5c-b0b4-435b-9d74-274c7f596b9a True
+2026-12-08T04:13:55Z tablet-server-0 e09ccf5c-b0b4-435b-9d74-274c7f596b9a True
+2026-12-08T04:13:57Z tablet-server-0 4ee9a708-8777-4f47-bada-a0773320a118 False
+2026-12-08T04:13:59Z tablet-server-0 4ee9a708-8777-4f47-bada-a0773320a118 False
+2026-12-08T04:14:01Z tablet-server-0 4ee9a708-8777-4f47-bada-a0773320a118 False
+2026-12-08T04:14:03Z tablet-server-0 4ee9a708-8777-4f47-bada-a0773320a118 False
+2026-12-08T04:14:05Z tablet-server-0 4ee9a708-8777-4f47-bada-a0773320a118 False
+2026-12-08T04:14:07Z tablet-server-0 4ee9a708-8777-4f47-bada-a0773320a118 False
+2026-12-08T04:14:09Z tablet-server-0 4ee9a708-8777-4f47-bada-a0773320a118 False
+2026-12-08T04:14:11Z tablet-server-0 4ee9a708-8777-4f47-bada-a0773320a118 False
+2026-12-08T04:14:13Z tablet-server-0 4ee9a708-8777-4f47-bada-a0773320a118 False
+2026-12-08T04:14:16Z tablet-server-0 4ee9a708-8777-4f47-bada-a0773320a118 True
+
+[health-0.txt]
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3
+
+[check-0.txt]
+bucket=0 leader=1 isr=[0, 1, 2] otherISR=[1, 2]
+bucket=1 leader=2 isr=[0, 1, 2] otherISR=[1, 2]
+bucket=2 leader=2 isr=[0, 1, 2] otherISR=[1, 2]
+PASS server=0 pod=tablet-server-0 uid=4ee9a708-8777-4f47-bada-a0773320a118

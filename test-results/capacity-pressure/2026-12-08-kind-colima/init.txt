@@ -1,0 +1,6 @@
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop0           40939    46     39910       1% /var/local-path-provisioner
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop1           56037    46     54681       1% /var/local-path-provisioner
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop2           71135    46     69451       1% /var/local-path-provisioner

@@ -1,0 +1,6 @@
+using docker due to KIND_EXPERIMENTAL_PROVIDER
+Error from server (Forbidden): persistentvolumes is forbidden: User "fluss-pv-check-denied" cannot list resource "persistentvolumes" in API group "" at the cluster scope
+PV 조회 실패: 파일시스템 작업 중단
+cluster-uid absent
+unmodified workers=3
+exit=1

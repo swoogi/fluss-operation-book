@@ -1,0 +1,4 @@
+namespace/fluss-volume condition met
+fluss-volume 네임스페이스 정리 완료
+namespace remaining=0
+kind nodes remaining=0

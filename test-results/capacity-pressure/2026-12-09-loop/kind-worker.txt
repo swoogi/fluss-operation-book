@@ -1,0 +1,17 @@
+worker namespace fluss-volume-183800-worker, isolated /var=tmpfs
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop0           40939    46     39910       1% /var/local-path-provisioner
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop0           40939    46     39910       1% /var/local-path-provisioner
+released /dev/loop0
+no owned mount to release
+마운트되지 않은 파일의 loop 연결이 남음: /var/lib/fluss-capacity-lab/tablet.img
+active loop returns 1
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop0           40939    46     39910       1% /var/local-path-provisioner
+simulated lookup rc=17
+loop 연결 조회 실패: /var/lib/fluss-capacity-lab/tablet.img
+lookup error returns 1
+no owned mount to release
+owned loop attachments=0
+worker /var before=/dev/vdb1[/docker/volumes/e0a14da1d6212ae050e54830fa1b821952b0c4050ba6d880b6b6ddee5d937956/_data] ext4, after=/dev/vdb1[/docker/volumes/e0a14da1d6212ae050e54830fa1b821952b0c4050ba6d880b6b6ddee5d937956/_data] ext4

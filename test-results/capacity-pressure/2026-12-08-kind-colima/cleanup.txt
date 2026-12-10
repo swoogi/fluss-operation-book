@@ -1,0 +1,13 @@
+namespace/fluss-capacity condition met
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop0           40939    46     39910       1% /var/local-path-provisioner
+released /dev/loop0
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop1           86491    46     85135       1% /var/local-path-provisioner
+released /dev/loop1
+Filesystem     1024-blocks  Used Available Capacity Mounted on
+/dev/loop2           71135    46     69451       1% /var/local-path-provisioner
+released /dev/loop2
+Deleting cluster "fluss-capacity-134403" ...
+Deleted nodes: ["fluss-capacity-134403-worker3" "fluss-capacity-134403-worker2" "fluss-capacity-134403-control-plane" "fluss-capacity-134403-worker"]
+dedicated kind nodes removed

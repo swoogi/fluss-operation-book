@@ -1,0 +1,11 @@
+Defaulted container "fluss-tablet" out of: fluss-tablet, inspect-volume (init)
+Defaulted container "fluss-tablet" out of: fluss-tablet, inspect-volume (init)
+Defaulted container "fluss-tablet" out of: fluss-tablet, inspect-volume (init)
+namespace/fluss-volume condition met
+fluss-volume 네임스페이스 정리 완료
+pvc-13a82a6d-a7cd-4d4c-8353-eed65f0fed07 removed
+pvc-90ecd10d-0b48-4ec8-a38b-c3423b8da5fc removed
+pvc-486bc95f-a36d-4084-be8e-bf485babe2d9 removed
+Deleting cluster "fluss-volume-133844" ...
+Deleted nodes: ["fluss-volume-133844-control-plane" "fluss-volume-133844-worker2" "fluss-volume-133844-worker" "fluss-volume-133844-worker3"]
+dedicated kind nodes removed

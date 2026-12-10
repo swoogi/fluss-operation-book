@@ -1,0 +1,5 @@
+tablet:
+  storage:
+    enabled: true
+    size: 16Mi
+    storageClass: standard

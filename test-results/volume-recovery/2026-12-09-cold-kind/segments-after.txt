@@ -1,0 +1,6 @@
+tablet-server-0
+786bb6736d7e2cb2132d9f39f47f760e96cbf66c73147daab6c84cc62fed69fd  /tmp/fluss/data/ops/volume_events-0/log-0/00000000000000000000.log
+tablet-server-1
+786bb6736d7e2cb2132d9f39f47f760e96cbf66c73147daab6c84cc62fed69fd  /tmp/fluss/data/ops/volume_events-0/log-0/00000000000000000000.log
+tablet-server-2
+786bb6736d7e2cb2132d9f39f47f760e96cbf66c73147daab6c84cc62fed69fd  /tmp/fluss/data/ops/volume_events-0/log-0/00000000000000000000.log

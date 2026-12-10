@@ -1,0 +1,18 @@
+NAME                         STATUS   ROLES    AGE     VERSION   ZONE
+fluss-volume-151506-worker   Ready    <none>   6m46s   v1.36.4
+pod=tablet-server-0 claim=data-tablet-server-0 pv=pvc-e85466ec-cfc9-4b63-b2d0-685f8eabf3cf class=standard
+{"required":{"nodeSelectorTerms":[{"matchExpressions":[{"key":"kubernetes.io/hostname","operator":"In","values":["fluss-volume-151506-worker"]}]}]}}
+DRIVER                  MODE
+rancher.io/local-path   WaitForFirstConsumer
+NAME                          STATUS   ROLES    AGE     VERSION   ZONE
+fluss-volume-151506-worker2   Ready    <none>   6m47s   v1.36.4
+pod=tablet-server-1 claim=data-tablet-server-1 pv=pvc-16ed8b79-0bc8-4790-b6fc-a279ba1f5f2f class=standard
+{"required":{"nodeSelectorTerms":[{"matchExpressions":[{"key":"kubernetes.io/hostname","operator":"In","values":["fluss-volume-151506-worker2"]}]}]}}
+DRIVER                  MODE
+rancher.io/local-path   WaitForFirstConsumer
+NAME                          STATUS   ROLES    AGE     VERSION   ZONE
+fluss-volume-151506-worker3   Ready    <none>   6m47s   v1.36.4
+pod=tablet-server-2 claim=data-tablet-server-2 pv=pvc-336e5bda-28c2-4ee0-85a9-8a827f50cff1 class=standard
+{"required":{"nodeSelectorTerms":[{"matchExpressions":[{"key":"kubernetes.io/hostname","operator":"In","values":["fluss-volume-151506-worker3"]}]}]}}
+DRIVER                  MODE
+rancher.io/local-path   WaitForFirstConsumer

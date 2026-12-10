@@ -1,0 +1,20 @@
+configurationOverrides:
+  log.replica.min-in-sync-replicas-number: 2
+tablet:
+  initContainers:
+    - name: inspect-volume
+      image: apache/fluss:1.0.0
+      command:
+        - /bin/sh
+        - -ec
+        - |
+          first=$(find /data -type f -print -quit)
+          if [ -n "$first" ]; then
+            echo "first_file=$first"
+          else
+            echo "regular_files_before_start=0"
+          fi
+      volumeMounts:
+        - name: data
+          mountPath: /data
+          readOnly: true

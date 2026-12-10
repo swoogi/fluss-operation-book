@@ -1,0 +1,111 @@
+01-before.txt
+UTC 2026-12-08T03:57:35Z
+REVISION	UPDATED                 	STATUS  	CHART      	APP VERSION	DESCRIPTION
+1       	Tue Dec  8 12:55:53 2026	deployed	fluss-1.0.0	1.0.0      	Install complete
+default.bucket.number: 1
+POD                    UID                                    STARTED                RESTARTS
+coordinator-server-0   f16f1367-06bd-4328-9780-2b3fbf9dbf97   2026-12-08T03:55:53Z   0
+tablet-server-0        0cb8e998-be05-409f-9b06-65f7bb9a85d1   2026-12-08T03:55:57Z   0
+original_events table_id=1 buckets=1
+
+02-pending.txt
+UTC 2026-12-08T03:57:44Z
+REVISION	UPDATED                 	STATUS  	CHART      	APP VERSION	DESCRIPTION
+2       	Tue Dec  8 12:57:38 2026	deployed	fluss-1.0.0	1.0.0      	Upgrade complete
+default.bucket.number: 3
+POD                    UID                                    STARTED                RESTARTS
+coordinator-server-0   f16f1367-06bd-4328-9780-2b3fbf9dbf97   2026-12-08T03:55:53Z   0
+tablet-server-0        0cb8e998-be05-409f-9b06-65f7bb9a85d1   2026-12-08T03:55:57Z   0
+original_events table_id=1 buckets=1
+pending_events table_id=2 buckets=1
+
+03-changed.txt
+UTC 2026-12-08T03:58:10Z
+REVISION	UPDATED                 	STATUS  	CHART      	APP VERSION	DESCRIPTION
+2       	Tue Dec  8 12:57:38 2026	deployed	fluss-1.0.0	1.0.0      	Upgrade complete
+default.bucket.number: 3
+POD                    UID                                    STARTED                RESTARTS
+coordinator-server-0   c443f21b-c4e9-48ae-8045-186bba7a3e40   2026-12-08T03:57:52Z   0
+tablet-server-0        0cb8e998-be05-409f-9b06-65f7bb9a85d1   2026-12-08T03:55:57Z   0
+original_events table_id=1 buckets=1
+pending_events table_id=2 buckets=1
+changed_events table_id=3 buckets=3
+
+04-rolled.txt
+UTC 2026-12-08T03:58:38Z
+REVISION	UPDATED                 	STATUS  	CHART      	APP VERSION	DESCRIPTION
+3       	Tue Dec  8 12:58:38 2026	deployed	fluss-1.0.0	1.0.0      	Rollback to 1
+default.bucket.number: 1
+POD                    UID                                    STARTED                RESTARTS
+coordinator-server-0   c443f21b-c4e9-48ae-8045-186bba7a3e40   2026-12-08T03:57:52Z   0
+tablet-server-0        0cb8e998-be05-409f-9b06-65f7bb9a85d1   2026-12-08T03:55:57Z   0
+
+05-restored.txt
+UTC 2026-12-08T03:59:03Z
+REVISION	UPDATED                 	STATUS  	CHART      	APP VERSION	DESCRIPTION
+3       	Tue Dec  8 12:58:38 2026	deployed	fluss-1.0.0	1.0.0      	Rollback to 1
+default.bucket.number: 1
+POD                    UID                                    STARTED                RESTARTS
+coordinator-server-0   709a5749-6247-41f9-9234-f6ed105eb580   2026-12-08T03:58:44Z   0
+tablet-server-0        0cb8e998-be05-409f-9b06-65f7bb9a85d1   2026-12-08T03:55:57Z   0
+original_events table_id=1 buckets=1
+pending_events table_id=2 buckets=1
+changed_events table_id=3 buckets=3
+restored_events table_id=4 buckets=1
+
+baseline.log (SQL output excerpts)
+Flink SQL> INSERT INTO ops.original_events VALUES (701, 'before')[INFO] Complete execution of the SQL update statement.
+| event_id |   note |
+|      701 | before |
+1 row in set (3.07 seconds)
+Flink SQL> CALL sys.get_cluster_configs('default.bucket.number')+-----------------------+--------------+-----------------------+
+|            config_key | config_value |         config_source |
+| default.bucket.number |            1 | INITIAL_SERVER_CONFIG |
+1 row in set
+
+pending.log (SQL output excerpts)
+Flink SQL> CALL sys.get_cluster_configs('default.bucket.number')+-----------------------+--------------+-----------------------+
+|            config_key | config_value |         config_source |
+| default.bucket.number |            1 | INITIAL_SERVER_CONFIG |
+1 row in set
+
+changed.log (SQL output excerpts)
+Flink SQL> CALL sys.get_cluster_configs('default.bucket.number')+-----------------------+--------------+-----------------------+
+|            config_key | config_value |         config_source |
+| default.bucket.number |            3 | INITIAL_SERVER_CONFIG |
+1 row in set
+
+restored.log (SQL output excerpts)
+Flink SQL> CALL sys.get_cluster_configs('default.bucket.number')+-----------------------+--------------+-----------------------+
+|            config_key | config_value |         config_source |
+| default.bucket.number |            1 | INITIAL_SERVER_CONFIG |
+1 row in set
+
+write.log (SQL output excerpts)
+Flink SQL> INSERT INTO ops.original_events VALUES (702, 'after-change')[INFO] Complete execution of the SQL update statement.
+Flink SQL> INSERT INTO ops.changed_events VALUES (703, 'three-buckets')[INFO] Complete execution of the SQL update statement.
+
+read-three.log (SQL output excerpts)
+| event_id |          note |
+|      701 |        before |
+|      702 |  after-change |
+|      703 | three-buckets |
+3 rows in set (6.34 seconds)
+
+read-one.log (SQL output excerpts)
+| event_id |          note |
+|      701 |        before |
+|      702 |  after-change |
+|      703 | three-buckets |
+3 rows in set (6.31 seconds)
+
+verify.py
+ConfigMap 1/3/3/1/1, active default 1/1/3/1; bucket counts 1/1/3/1.
+Both processes retained their identities across rollback; Coordinator replaced twice.
+Fresh SQL reads after change and rollback: 701, 702, 703 exactly once.
+
+cleanup.sh and kind delete cluster
+namespace/fluss-config condition met
+fluss-config 네임스페이스 정리 완료
+Deleting cluster "fluss-config-125339" ...
+Deleted nodes: ["fluss-config-125339-control-plane"]

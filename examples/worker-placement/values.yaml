@@ -1,0 +1,10 @@
+tablet:
+  numberOfReplicas: 3
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/instance: fluss
+              app.kubernetes.io/component: tablet

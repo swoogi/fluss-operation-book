@@ -1,0 +1,18 @@
+macOS 27.0.1 arm64 (26A434), Colima 0.10.3
+cluster=fluss-ops-middle-20261208055508 Docker context=colima-fluss-quality
+aarch64 logical cpus=3 memory=6198788096
+29.5.2
+v3.18.6+gb76a950
+kind v0.33.0 go1.26.7 darwin/arm64
+Client Version: v1.36.4
+Kustomize Version: v5.8.1
+Server Version: v1.36.4
+NAME                                            STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION              CONTAINER-RUNTIME
+fluss-ops-middle-20261208055508-control-plane   Ready    control-plane   32s   v1.36.4   172.18.0.5    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-117-generic (arm64)   containerd://2.3.4
+fluss-ops-middle-20261208055508-worker          Ready    <none>          20s   v1.36.4   172.18.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-117-generic (arm64)   containerd://2.3.4
+fluss-ops-middle-20261208055508-worker2         Ready    <none>          20s   v1.36.4   172.18.0.3    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-117-generic (arm64)   containerd://2.3.4
+fluss-ops-middle-20261208055508-worker3         Ready    <none>          20s   v1.36.4   172.18.0.4    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-117-generic (arm64)   containerd://2.3.4
+sha256:10210eabcf5dc4b585756bbd3f7fbb60cc0a12a252f28aeba269d93e0070c025 ["kindest/node:v1.36.4"]
+sha256:b59e82fcd0b5e08ada35988cc2ea234f5bd0723ba365239e33745fb67db5e236 ["fluss-ops/flink-sql:2.3.0-fluss-1.0.0"]
+sha256:50d1b33a962ced81e8ae802e9e2542b67a74daca24775b40338db969d6e5001d ["apache/fluss:1.0.0"]
+sha256:766e50bf661b6cbe2600c4427fa8217839f91e40826a02f93bcb3828d7a271e3 ["zookeeper:3.9.2"]

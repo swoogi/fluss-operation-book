@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: flink-client
+spec:
+  containers:
+    - name: flink-client
+      # Set the reader's pullable reference with kubectl set image --local.
+      image: example.invalid/fluss-ops/flink-sql:replace-me
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "infinity"]

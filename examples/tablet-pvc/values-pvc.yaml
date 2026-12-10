@@ -1,0 +1,4 @@
+tablet:
+  storage:
+    enabled: true
+    size: 1Gi

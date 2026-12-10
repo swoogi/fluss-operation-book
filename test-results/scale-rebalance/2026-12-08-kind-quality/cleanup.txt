@@ -1,0 +1,2 @@
+namespace/fluss-scale condition met
+fluss-scale 네임스페이스 정리 완료

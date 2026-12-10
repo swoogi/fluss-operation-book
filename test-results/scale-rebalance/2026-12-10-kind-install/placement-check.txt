@@ -1,0 +1,2 @@
+before server 0 copies 6 leaders 3
+before server 1 copies 6 leaders 3

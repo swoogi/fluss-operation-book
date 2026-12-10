@@ -1,0 +1,4 @@
+metrics:
+  reporters: prometheus
+  prometheus:
+    port: 9249

@@ -1,0 +1,2 @@
+REBALANCING fixture: 3 polls, simulated time 300.0s, 5분 안에 같은 ID의 COMPLETED를 확인하지 못했습니다.
+FAILED fixture: 1 polls, simulated time 100.0s, 재배치가 완료되지 않았습니다. 마지막 상태와 서버 로그를 보존하세요.

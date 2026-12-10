@@ -1,0 +1,2 @@
+10.244.0.7      coordinator-server-0.coordinator-server-hs.fluss-first.svc.cluster.local
+10.244.0.6      tablet-server-0.tablet-server-hs.fluss-first.svc.cluster.local

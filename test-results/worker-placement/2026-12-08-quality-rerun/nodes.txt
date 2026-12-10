@@ -1,0 +1,5 @@
+NAME                                            STATUS   ROLES           AGE   VERSION   HOSTNAME
+fluss-ch01-20261208151946-55214-control-plane   Ready    control-plane   29s   v1.36.4   fluss-ch01-20261208151946-55214-control-plane
+fluss-ch01-20261208151946-55214-worker          Ready    <none>          17s   v1.36.4   fluss-ch01-20261208151946-55214-worker
+fluss-ch01-20261208151946-55214-worker2         Ready    <none>          17s   v1.36.4   fluss-ch01-20261208151946-55214-worker2
+fluss-ch01-20261208151946-55214-worker3         Ready    <none>          17s   v1.36.4   fluss-ch01-20261208151946-55214-worker3

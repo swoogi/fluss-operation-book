@@ -1,0 +1,8 @@
+namespace/fluss-roll condition met
+fluss-roll 네임스페이스 정리 완료
+pvc-f78d7608-13b4-4b91-9d4c-e1d50369f952 removed
+pvc-2ab16306-182b-4ac8-b709-102fe582023a removed
+pvc-e2ac36c3-3e0d-48e0-ac76-76b6a45ff574 removed
+Deleting cluster "fluss-roll-130905" ...
+Deleted nodes: ["fluss-roll-130905-worker" "fluss-roll-130905-control-plane" "fluss-roll-130905-worker2" "fluss-roll-130905-worker3"]
+dedicated kind nodes removed

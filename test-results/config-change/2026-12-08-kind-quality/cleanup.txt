@@ -1,0 +1,2 @@
+namespace/fluss-config condition met
+fluss-config 네임스페이스 정리 완료

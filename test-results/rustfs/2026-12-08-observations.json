@@ -1,0 +1,64 @@
+{
+  "table": "ops.probe_archive",
+  "table_id": 0,
+  "bucket": 0,
+  "image_ids": {
+    "coordinator-server-0": [
+      "docker.io/apache/fluss@sha256:ff461b45438033da4fd1c2556d3f978f3603bb3632fe075c2bd57388339a58cb"
+    ],
+    "object-client": [
+      "docker.io/rustfs/rc@sha256:ab024bfebee49a750ce886b4c70963ccd9ddaa03f491704a90710641d7a26699"
+    ],
+    "rustfs-7b4fc786d6-rl948": [
+      "docker.io/rustfs/rustfs@sha256:41fe89380f4120a337790c02af192c3fe7bb55c3edc2e6e9357b487b47c6ab21"
+    ],
+    "tablet-server-0": [
+      "docker.io/apache/fluss@sha256:ff461b45438033da4fd1c2556d3f978f3603bb3632fe075c2bd57388339a58cb"
+    ],
+    "zk-zookeeper-5ff945bff4-47ztq": [
+      "docker.io/library/zookeeper@sha256:43d39109cbd4de394742efbfc162a8a0a93731e806374b71f3865f4ef4460a56"
+    ]
+  },
+  "reads": {
+    "healthy": {
+      "pod_uid": "43eb4f1a-56e2-4283-a289-53417452ae00",
+      "rows": 40,
+      "ordered_rows_file_sha256": "5d449dcfc5bdc26111b44d6451d1bf33c386a026694ecb96ea27491ac92496f4"
+    },
+    "recovered": {
+      "pod_uid": "68206e46-de28-4967-a056-da632fdf10e8",
+      "rows": 40,
+      "ordered_rows_file_sha256": "5d449dcfc5bdc26111b44d6451d1bf33c386a026694ecb96ea27491ac92496f4"
+    }
+  },
+  "unavailable_reader_uid": "1f0d2910-fbb8-40ed-8379-890556c4a141",
+  "storage": [
+    "table=probe_archive-0 bucket=0",
+    "remote:",
+    "remote-data/log/ops/probe_archive-0/0/0443a186-5d15-49fe-a691-51b708b84981/00000000000000000010.log",
+    "remote-data/log/ops/probe_archive-0/0/1fd04b6f-ce8b-4884-9120-36ddc44e1f39/00000000000000000020.log",
+    "remote-data/log/ops/probe_archive-0/0/6926562b-1525-4f94-a456-ef98e9d2e468/00000000000000000000.log",
+    "local:",
+    "/tmp/fluss/data/ops/probe_archive-0/log-0/00000000000000000030.log",
+    "remote_offset_zero=yes local_offset_zero=no"
+  ],
+  "data_service_offline": "mode=offline ready_endpoints=none",
+  "bucket_listing_during_failure": "[2026-12-08 02:58:04]         0B fluss/",
+  "remote_download_exception": [
+    "Failed to download remote log segment file 1fd04b6f-ce8b-4884-9120-36ddc44e1f39_00000000000000000020.log for table bucket TableBucket{tableId=0, bucket=0}.",
+    "java.io.IOException: java.net.ConnectException: getFileStatus on s3://fluss/remote-data/log/ops/probe_archive-0/0/1fd04b6f-ce8b-4884-9120-36ddc44e1f39/00000000000000000020.log: software.amazon.awssdk.core.exception.SdkClientException: Unable to execute HTTP request: Connect to rustfs-data:9000 [rustfs-data/10.96.12.172] failed: Connection refused (SDK Attempt Count: 2):    software.amazon.awssdk.core.exception.SdkClientException: Unable to execute HTTP request: Connect to rustfs-data:9000 [rustfs-data/10.96.12.172] failed: Connection refused (SDK Attempt Count: 2): Connection refused"
+  ],
+  "data_service_recovered": "mode=online ready_endpoints=10.244.0.21",
+  "compared_samples": [
+    [
+      0,
+      0,
+      "36bc9888bb6ee27d4a6255dc2c73429638919bc48bcf322a9caea2ca19f107dc"
+    ],
+    [
+      39,
+      39,
+      "ee5f0c2981fceaee460c997e67bc8723202192ce721c2bf7f26a35db13e0e81e"
+    ]
+  ]
+}

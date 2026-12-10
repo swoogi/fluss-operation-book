@@ -1,0 +1,1 @@
+DESCRIBE probe_events;

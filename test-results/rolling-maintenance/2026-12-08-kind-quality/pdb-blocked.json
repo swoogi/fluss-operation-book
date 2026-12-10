@@ -1,0 +1,50 @@
+{
+    "apiVersion": "policy/v1",
+    "kind": "PodDisruptionBudget",
+    "metadata": {
+        "annotations": {
+            "meta.helm.sh/release-name": "fluss",
+            "meta.helm.sh/release-namespace": "fluss-roll"
+        },
+        "creationTimestamp": "2026-12-08T06:11:49Z",
+        "generation": 2,
+        "labels": {
+            "app.kubernetes.io/instance": "fluss",
+            "app.kubernetes.io/managed-by": "Helm",
+            "app.kubernetes.io/name": "fluss",
+            "app.kubernetes.io/version": "1.0.0",
+            "helm.sh/chart": "fluss-1.0.0"
+        },
+        "name": "tablet-server",
+        "namespace": "fluss-roll",
+        "resourceVersion": "3282",
+        "uid": "1d888328-9518-4ce1-9b60-676d7ba4d387"
+    },
+    "spec": {
+        "minAvailable": 3,
+        "selector": {
+            "matchLabels": {
+                "app.kubernetes.io/component": "tablet",
+                "app.kubernetes.io/instance": "fluss",
+                "app.kubernetes.io/name": "fluss"
+            }
+        }
+    },
+    "status": {
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-12-08T06:13:56Z",
+                "message": "",
+                "observedGeneration": 2,
+                "reason": "InsufficientPods",
+                "status": "False",
+                "type": "DisruptionAllowed"
+            }
+        ],
+        "currentHealthy": 3,
+        "desiredHealthy": 3,
+        "disruptionsAllowed": 0,
+        "expectedPods": 3,
+        "observedGeneration": 2
+    }
+}

@@ -1,0 +1,234 @@
+{
+  "all": {
+    "start_ms": 1796824746871,
+    "end_ms": 1796824854775,
+    "writes": 208,
+    "polls": 1407,
+    "write_errors": 0,
+    "write_timeouts": 0,
+    "poll_errors": 0,
+    "probe_rows": 208,
+    "row_buckets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "max_write_start_gap_ms": 578,
+    "max_poll_start_gap_ms": 143,
+    "empty_polls": 1196,
+    "ack_ms": {
+      "p95": 421.662,
+      "max": 477.012
+    },
+    "poll_ms": {
+      "p95": 101.429,
+      "max": 141.981
+    },
+    "write_to_read_ms": {
+      "p95": 429,
+      "max": 928
+    }
+  },
+  "baseline_5s": {
+    "start_ms": 1796824748651,
+    "end_ms": 1796824753651,
+    "writes": 10,
+    "polls": 65,
+    "write_errors": 0,
+    "write_timeouts": 0,
+    "poll_errors": 0,
+    "probe_rows": 10,
+    "row_buckets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "max_write_start_gap_ms": 519,
+    "max_poll_start_gap_ms": 103,
+    "empty_polls": 55,
+    "ack_ms": {
+      "p95": 416.341,
+      "max": 416.341
+    },
+    "poll_ms": {
+      "p95": 102.188,
+      "max": 102.524
+    },
+    "write_to_read_ms": {
+      "p95": 418,
+      "max": 418
+    }
+  },
+  "expand": {
+    "start_ms": 1796824753651,
+    "end_ms": 1796824778257,
+    "writes": 48,
+    "polls": 313,
+    "write_errors": 0,
+    "write_timeouts": 0,
+    "poll_errors": 0,
+    "probe_rows": 49,
+    "row_buckets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "max_write_start_gap_ms": 527,
+    "max_poll_start_gap_ms": 110,
+    "empty_polls": 264,
+    "ack_ms": {
+      "p95": 415.906,
+      "max": 424.151
+    },
+    "poll_ms": {
+      "p95": 101.625,
+      "max": 107.876
+    },
+    "write_to_read_ms": {
+      "p95": 423,
+      "max": 900
+    }
+  },
+  "registered": {
+    "start_ms": 1796824778257,
+    "end_ms": 1796824808542,
+    "writes": 61,
+    "polls": 407,
+    "write_errors": 0,
+    "write_timeouts": 0,
+    "poll_errors": 0,
+    "probe_rows": 60,
+    "row_buckets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "max_write_start_gap_ms": 526,
+    "max_poll_start_gap_ms": 104,
+    "empty_polls": 346,
+    "ack_ms": {
+      "p95": 420.859,
+      "max": 426.109
+    },
+    "poll_ms": {
+      "p95": 101.381,
+      "max": 103.446
+    },
+    "write_to_read_ms": {
+      "p95": 426,
+      "max": 928
+    }
+  },
+  "rebalance_command": {
+    "start_ms": 1796824808542,
+    "end_ms": 1796824821466,
+    "writes": 25,
+    "polls": 166,
+    "write_errors": 0,
+    "write_timeouts": 0,
+    "poll_errors": 0,
+    "probe_rows": 26,
+    "row_buckets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "max_write_start_gap_ms": 536,
+    "max_poll_start_gap_ms": 143,
+    "empty_polls": 140,
+    "ack_ms": {
+      "p95": 432.436,
+      "max": 435.731
+    },
+    "poll_ms": {
+      "p95": 101.62,
+      "max": 141.981
+    },
+    "write_to_read_ms": {
+      "p95": 444,
+      "max": 878
+    }
+  },
+  "after": {
+    "start_ms": 1796824821466,
+    "end_ms": 1796824854775,
+    "writes": 60,
+    "polls": 434,
+    "write_errors": 0,
+    "write_timeouts": 0,
+    "poll_errors": 0,
+    "probe_rows": 60,
+    "row_buckets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "max_write_start_gap_ms": 527,
+    "max_poll_start_gap_ms": 106,
+    "empty_polls": 373,
+    "ack_ms": {
+      "p95": 412.515,
+      "max": 426.612
+    },
+    "poll_ms": {
+      "p95": 100.924,
+      "max": 104.453
+    },
+    "write_to_read_ms": {
+      "p95": 413,
+      "max": 918
+    }
+  },
+  "server_move": {
+    "start_ms": 1796824811663,
+    "end_ms": 1796824812395,
+    "writes": 1,
+    "polls": 10,
+    "write_errors": 0,
+    "write_timeouts": 0,
+    "poll_errors": 0,
+    "probe_rows": 2,
+    "row_buckets": [
+      3,
+      4
+    ],
+    "max_write_start_gap_ms": null,
+    "max_poll_start_gap_ms": 105,
+    "empty_polls": 8,
+    "ack_ms": {
+      "p95": 343.759,
+      "max": 343.759
+    },
+    "poll_ms": {
+      "p95": 104.053,
+      "max": 104.053
+    },
+    "write_to_read_ms": {
+      "p95": 344,
+      "max": 344
+    },
+    "overlapping_writes": [
+      810128,
+      810129
+    ],
+    "overlapping_polls": 11
+  }
+}

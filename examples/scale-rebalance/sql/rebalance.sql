@@ -1,0 +1,3 @@
+CALL lab.sys.rebalance(
+  'REPLICA_DISTRIBUTION,LEADER_DISTRIBUTION'
+);

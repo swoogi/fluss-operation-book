@@ -1,0 +1,41 @@
+{
+  "bucket": 0,
+  "table_id": 0,
+  "zk_root": "tabletservers/tables/0",
+  "replicas": [
+    1,
+    2,
+    0
+  ],
+  "leader": 1,
+  "isr": [
+    1,
+    2,
+    0
+  ],
+  "servers": {
+    "0": {
+      "pod": "tablet-server-0",
+      "worker": "fluss-outage-131021-worker"
+    },
+    "1": {
+      "pod": "tablet-server-1",
+      "worker": "fluss-outage-131021-worker3"
+    },
+    "2": {
+      "pod": "tablet-server-2",
+      "worker": "fluss-outage-131021-worker2"
+    }
+  },
+  "pods": {
+    "coordinator-server-0": "fluss-outage-131021-control-plane",
+    "flink-client": "fluss-outage-131021-control-plane",
+    "tablet-server-0": "fluss-outage-131021-worker",
+    "tablet-server-1": "fluss-outage-131021-worker3",
+    "tablet-server-2": "fluss-outage-131021-worker2",
+    "zk-zookeeper-767898f5d4-768gt": "fluss-outage-131021-control-plane"
+  },
+  "control_plane": "fluss-outage-131021-control-plane",
+  "target_worker": "fluss-outage-131021-worker3",
+  "target_container": "623a46ed2da7165b9d27d34014f47b4b112c9beab43d1affb87099d2f9abd608"
+}

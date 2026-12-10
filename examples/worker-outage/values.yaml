@@ -1,0 +1,10 @@
+# Run the observer's dependencies outside the workers used by TabletServers.
+coordinator:
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: ""
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+configurationOverrides:
+  log.replica.min-in-sync-replicas-number: 2

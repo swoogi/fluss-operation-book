@@ -1,0 +1,6 @@
+configurationOverrides:
+  log.replica.min-in-sync-replicas-number: 2
+tablet:
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 2

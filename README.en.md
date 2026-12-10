@@ -1,0 +1,33 @@
+# Apache Fluss on Kubernetes — hands-on labs
+
+[한국어](README.md) · [Local kind setup](docs/kind.md) · [Recorded runs](test-results/)
+
+The Korean and English editions share the same manifests, Helm values, SQL and scripts. Use the tag printed in your edition. Chapter walkthroughs in this release are written in Korean. The paths and commands are shared across languages.
+
+```bash
+git clone --branch labs-2026-12-10 --depth 1 \
+  https://github.com/swoogi/fluss-operation-book.git
+cd fluss-operation-book
+git describe --tags --exact-match
+```
+
+Run commands in Bash from the repository root. The labs use Fluss and its Helm chart 1.0.0, Flink 2.3.0 and Java 17 for the SQL client. For a laptop, use Docker on Colima or inside WSL 2 Ubuntu with Buildx, kind, kubectl, Helm 3 and Python 3.9+. Chapter 8 also uses javac 17 or newer on the host. Chapters 10, 12 and 13 create dedicated clusters as part of their own instructions.
+
+| Chapter | Lab |
+|---|---|
+| 1 | [Install Fluss and run the first SQL write and read](examples/first-deployment/README.md) |
+| 2 | [Size a PVC and check data after replacing a Pod](examples/tablet-pvc/README.md) |
+| 3 | [Configure RustFS for remote logs](examples/rustfs/README.md) |
+| 4 | [Inspect server and replica placement across workers](examples/worker-placement/README.md) |
+| 5 | [Test client connectivity, authentication and permissions](examples/client-access/README.md) |
+| 6 | [Record metrics before and after writing events](examples/steady-state/README.md) |
+| 7 | [Change configuration and check when it takes effect](examples/config-change/README.md) |
+| 8 | [Add a TabletServer, rebalance and measure reads and writes](examples/scale-rebalance/README.md) |
+| 9 | [Replace TabletServers one at a time](examples/rolling-maintenance/README.md) |
+| 10 | [Stop a worker and check recovery](examples/worker-outage/README.md) |
+| 11 | [Diagnose remote storage access and restore reads](examples/remote-diagnosis/README.md) |
+| 12 | [Recover from loss of a TabletServer volume](examples/volume-recovery/README.md) |
+| 13 | [Measure disk pressure and expand a filesystem](examples/capacity-pressure/README.md) |
+| 14 | Use the [recorded runs](test-results/) to assess a production deployment. |
+
+The Intel WSL 2 run covers SQL image loading in chapters 6 and 7 and the outage and recovery sequence in chapter 11. See the [verification record](test-results/2026-12-10-wsl2-example-fixes.md). Save the logs and measurements you need before running each lab’s cleanup commands.

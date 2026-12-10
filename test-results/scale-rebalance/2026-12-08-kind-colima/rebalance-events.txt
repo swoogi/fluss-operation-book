@@ -1,0 +1,6 @@
+2026-12-08 04:04:02,812 INFO  org.apache.fluss.server.coordinator.CoordinatorEventProcessor [] - Target replicas [2, 0] have all caught up with the leader for reassigning bucket TableBucket{tableId=0, bucket=5}
+2026-12-08 04:04:02,812 INFO  org.apache.fluss.server.coordinator.CoordinatorEventProcessor [] - Leader 0 for tableBucket TableBucket{tableId=0, bucket=5} being reassigned. is already in the new list of replicas [2, 0] and is alive
+2026-12-08 04:04:02,875 INFO  org.apache.fluss.server.coordinator.rebalance.RebalanceManager [] - Rebalance task c39bdb0a-512c-4f3e-b668-5eacbe3a0705 in progress: 2 tasks pending, 1 completed.
+2026-12-08 04:04:02,957 INFO  org.apache.fluss.server.coordinator.rebalance.RebalanceManager [] - Rebalance task c39bdb0a-512c-4f3e-b668-5eacbe3a0705 in progress: 1 tasks pending, 2 completed.
+2026-12-08 04:04:03,489 INFO  org.apache.fluss.server.coordinator.rebalance.RebalanceManager [] - Rebalance task c39bdb0a-512c-4f3e-b668-5eacbe3a0705 in progress: 0 tasks pending, 3 completed.
+2026-12-08 04:04:03,494 INFO  org.apache.fluss.server.coordinator.rebalance.RebalanceManager [] - Rebalance complete with 795 ms.

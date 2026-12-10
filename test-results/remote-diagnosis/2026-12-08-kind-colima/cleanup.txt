@@ -1,0 +1,6 @@
+namespace/fluss-remote condition met
+fluss-remote 네임스페이스 정리 완료
+removed pvc-8eba72e2-efd3-4c8f-a974-76a0deb681a4
+Deleting cluster "fluss-diag-133823" ...
+Deleted nodes: ["fluss-diag-133823-control-plane"]
+dedicated kind nodes remaining=0

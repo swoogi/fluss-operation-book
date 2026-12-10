@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Applies only to the three read-only SQL Client Pods. -->
+<configuration>
+  <property><name>fs.s3a.attempts.maximum</name><value>1</value></property>
+  <property><name>fs.s3a.retry.limit</name><value>0</value></property>
+</configuration>

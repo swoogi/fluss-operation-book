@@ -1,0 +1,1 @@
+[readiness-check] status=0 numReplicas=9 inSyncReplicas=9 numLeaderReplicas=3 activeLeaderReplicas=3

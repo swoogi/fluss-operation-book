@@ -1,0 +1,8 @@
+namespace/fluss-outage condition met
+fluss-outage 네임스페이스 정리 완료
+pvc-409918af-38f6-4ac2-bb90-58030c19f76d removed
+pvc-89888bb5-32ad-4ff1-8f81-acf621dcf313 removed
+pvc-b42fb833-2f04-45d8-b0f3-e9dd9aa79265 removed
+Deleting cluster "fluss-outage-131021" ...
+Deleted nodes: ["fluss-outage-131021-worker" "fluss-outage-131021-control-plane" "fluss-outage-131021-worker2" "fluss-outage-131021-worker3"]
+dedicated kind nodes removed

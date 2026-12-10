@@ -1,0 +1,21 @@
+configurationOverrides:
+  default.replication.factor: 1
+  remote.data.dirs: s3://fluss/remote-data
+  remote.data.dir: s3://fluss/remote-data
+  data.dirs: /tmp/fluss/data
+  s3.endpoint: http://rustfs-data:9000
+  s3.path-style-access: "true"
+  s3.region: us-east-1
+  s3.access-key: "${directory:/etc/fluss/secrets/rustfs:access-key}"
+  s3.secret-key: "${directory:/etc/fluss/secrets/rustfs:secret-key}"
+  s3.assumed.role.arn: arn:aws:iam::000000000000:role/rustfsadmin
+  s3.assumed.role.sts.endpoint: http://rustfs:9000
+  # Lab only. Produce small closed segments and check for upload frequently.
+  log.segment.file-size: 16kb
+  remote.log.task-interval-duration: 2s
+tablet:
+  numberOfReplicas: 1
+secrets:
+  mounts:
+    - name: rustfs
+      secretName: rustfs-auth

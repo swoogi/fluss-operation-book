@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client-IDENTITY
+spec:
+  automountServiceAccountToken: false
+  containers:
+    - name: sql
+      image: example.invalid/replace-me
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "infinity"]
+      env:
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Djava.security.auth.login.config=/etc/fluss-auth/jaas.conf"
+      volumeMounts:
+        - name: login
+          readOnly: true
+          mountPath: /etc/fluss-auth
+  volumes:
+    - name: login
+      secret:
+        secretName: access-IDENTITY
+        items:
+          - key: jaas.conf
+            path: jaas.conf

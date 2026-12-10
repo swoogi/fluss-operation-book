@@ -1,0 +1,4 @@
+pod	utc	filesystem	available_KiB	live_log_bytes
+tablet-server-0	2026-12-09T14:00:30Z	/dev/vdb1	19094460	40840
+tablet-server-1	2026-12-09T14:00:30Z	/dev/vdb1	19094460	51520
+tablet-server-2	2026-12-09T14:00:30Z	/dev/vdb1	19094460	30904

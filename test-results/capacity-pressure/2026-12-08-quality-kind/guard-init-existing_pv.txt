@@ -1,0 +1,6 @@
+using docker due to KIND_EXPERIMENTAL_PROVIDER
+PV가 남아 있습니다:
+persistentvolume/quality-check-pv
+cluster-uid absent
+unmodified workers=3
+exit=1

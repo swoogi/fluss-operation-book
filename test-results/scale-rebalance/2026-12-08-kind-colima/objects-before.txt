@@ -1,0 +1,14 @@
+NAME                                READY   STATUS    RESTARTS   AGE   IP           NODE                         NOMINATED NODE   READINESS GATES
+pod/coordinator-server-0            1/1     Running   0          50s   10.244.2.2   fluss-scale-125614-worker2   <none>           <none>
+pod/flink-client                    1/1     Running   0          0s    10.244.2.3   fluss-scale-125614-worker2   <none>           <none>
+pod/tablet-server-0                 1/1     Running   0          50s   10.244.3.3   fluss-scale-125614-worker    <none>           <none>
+pod/tablet-server-1                 1/1     Running   0          25s   10.244.1.4   fluss-scale-125614-worker3   <none>           <none>
+pod/zk-zookeeper-5ff945bff4-8v6f7   1/1     Running   0          59s   10.244.1.2   fluss-scale-125614-worker3   <none>           <none>
+
+NAME                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/data-tablet-server-0   Bound    pvc-bc3d2500-6473-4fcb-a69c-7fdd1a24ba6a   1Gi        RWO            standard       <unset>                 50s   Filesystem
+persistentvolumeclaim/data-tablet-server-1   Bound    pvc-37e23eff-c30f-4859-9490-b510249fcdaf   1Gi        RWO            standard       <unset>                 25s   Filesystem
+
+NAME                                  READY   AGE   CONTAINERS          IMAGES
+statefulset.apps/coordinator-server   1/1     50s   fluss-coordinator   apache/fluss:1.0.0
+statefulset.apps/tablet-server        2/2     50s   fluss-tablet        apache/fluss:1.0.0

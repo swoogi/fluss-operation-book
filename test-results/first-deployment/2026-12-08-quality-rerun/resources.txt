@@ -1,0 +1,13 @@
+NAME                                  READY   AGE
+statefulset.apps/coordinator-server   1/1     23s
+statefulset.apps/tablet-server        1/1     23s
+
+NAME                                READY   STATUS    RESTARTS   AGE
+pod/coordinator-server-0            1/1     Running   0          22s
+pod/tablet-server-0                 1/1     Running   0          22s
+pod/zk-zookeeper-5ff945bff4-xqq8b   1/1     Running   0          28s
+
+NAME                            TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)             AGE
+service/coordinator-server-hs   ClusterIP   None           <none>        9123/TCP,9124/TCP   23s
+service/tablet-server-hs        ClusterIP   None           <none>        9123/TCP,9124/TCP   23s
+service/zk-zookeeper            ClusterIP   10.96.254.53   <none>        2181/TCP            29s

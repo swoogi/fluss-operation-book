@@ -1,0 +1,6 @@
+cluster=fluss-ops-middle-20261208055508
+fluss-config=absent
+fluss-scale=absent
+fluss-roll=absent
+persistent_volumes=0
+remaining_kind_node_containers=0

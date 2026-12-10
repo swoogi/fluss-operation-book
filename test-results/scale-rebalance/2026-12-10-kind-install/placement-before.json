@@ -1,0 +1,89 @@
+{
+  "start_utc": "2026-12-10T10:09:49+00:00",
+  "end_utc": "2026-12-10T10:09:56+00:00",
+  "table_id": 0,
+  "servers": {
+    "0": {
+      "pod": "tablet-server-0",
+      "worker": "fluss-book-final-jvttukww-worker",
+      "pod_uid": "c6aa8924-c6d6-479d-9f69-9ddd6a953306",
+      "ready": true,
+      "restarts": 0
+    },
+    "1": {
+      "pod": "tablet-server-1",
+      "worker": "fluss-book-final-jvttukww-worker3",
+      "pod_uid": "cb8bad75-e9ac-402a-827a-88afabb449ce",
+      "ready": true,
+      "restarts": 0
+    }
+  },
+  "buckets": {
+    "0": {
+      "replicas": [
+        1,
+        0
+      ],
+      "leader": 1,
+      "isr": [
+        1,
+        0
+      ]
+    },
+    "1": {
+      "replicas": [
+        0,
+        1
+      ],
+      "leader": 0,
+      "isr": [
+        0,
+        1
+      ]
+    },
+    "2": {
+      "replicas": [
+        1,
+        0
+      ],
+      "leader": 1,
+      "isr": [
+        1,
+        0
+      ]
+    },
+    "3": {
+      "replicas": [
+        0,
+        1
+      ],
+      "leader": 0,
+      "isr": [
+        0,
+        1
+      ]
+    },
+    "4": {
+      "replicas": [
+        1,
+        0
+      ],
+      "leader": 1,
+      "isr": [
+        1,
+        0
+      ]
+    },
+    "5": {
+      "replicas": [
+        0,
+        1
+      ],
+      "leader": 0,
+      "isr": [
+        0,
+        1
+      ]
+    }
+  }
+}

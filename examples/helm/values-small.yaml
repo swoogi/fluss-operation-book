@@ -1,0 +1,6 @@
+# First-install lab candidate for the official Fluss 1.0.0 chart.
+# The ZooKeeper Service must be supplied by the lab separately.
+tablet:
+  numberOfReplicas: 1
+configurationOverrides:
+  default.replication.factor: 1

@@ -1,0 +1,8 @@
+{
+  "pod_uid": "1f5eb7ca-71b5-451f-9df9-7a5d60fdc372",
+  "start_utc": "2026-12-08T06:03:07+00:00",
+  "end_utc": "2026-12-08T06:04:01+00:00",
+  "exit_code": 143,
+  "result": "download_error",
+  "rows": []
+}

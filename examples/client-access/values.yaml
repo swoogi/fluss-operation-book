@@ -1,0 +1,36 @@
+configurationOverrides:
+  authorizer.enabled: true
+  super.users: User:admin;User:server
+security:
+  internal:
+    sasl:
+      mechanism: plain
+      plain:
+        existingSecret:
+          name: access-server
+          usernameKey: username
+          passwordKey: password
+  client:
+    sasl:
+      mechanism: plain
+      plain:
+        users:
+          - existingSecret:
+              name: access-admin
+              usernameKey: username
+              passwordKey: password
+          - existingSecret:
+              name: access-reader
+              usernameKey: username
+              passwordKey: password
+          - existingSecret:
+              name: access-server
+              usernameKey: username
+              passwordKey: password
+tablet:
+  extraEnv:
+    - name: HEALTH_AUTH
+      valueFrom:
+        secretKeyRef: {name: access-server, key: health-auth}
+  readinessProbe:
+    healthCheckAuth: '${HEALTH_AUTH}'
