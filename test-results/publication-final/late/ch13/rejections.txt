@@ -1,5 +1,0 @@
-kind query with second aggregate row exit=1 after: 예상 집계 결과 한 행이 필요합니다
-missing-footer exit 1 read-after.txt: 표 종료와 SQL 완료 건수를 확인하세요.
-extra-row exit 1 after: 예상 집계 결과 한 행이 필요합니다
-wrong-payload exit 1 after: 예상 집계 결과 한 행이 필요합니다
-mixed log collection exit=1, error: error from server (NotFound): pods "absent-server" not found in namespace "fluss-capacity"

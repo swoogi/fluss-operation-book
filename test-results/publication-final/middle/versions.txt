@@ -1,8 +1,0 @@
-kind v0.33.0 go1.26.7 darwin/arm64
-v3.22.2+g408a021
-Client Version: v1.36.4
-Kustomize Version: v5.8.1
-Server Version: v1.36.4
-Docker 28.4.0
-NAME                                         STATUS   ROLES           AGE   VERSION
-fluss-final-mid-211933-84498-control-plane   Ready    control-plane   11m   v1.36.4

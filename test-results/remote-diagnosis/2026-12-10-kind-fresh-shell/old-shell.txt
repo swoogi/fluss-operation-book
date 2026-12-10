@@ -1,1 +1,0 @@
-old-shell PID=48453 tty=/dev/ttys000 UTC=2026-12-10T10:26:34Z

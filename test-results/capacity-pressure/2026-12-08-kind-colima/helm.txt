@@ -1,2 +1,0 @@
-NAME 	NAMESPACE     	REVISION	UPDATED                             	STATUS  	CHART      	APP VERSION
-fluss	fluss-capacity	1       	2026-12-08 13:50:28.397356 +0900 KST	deployed	fluss-1.0.0	1.0.0

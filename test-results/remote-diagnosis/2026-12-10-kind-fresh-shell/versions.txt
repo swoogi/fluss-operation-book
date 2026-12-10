@@ -1,9 +1,0 @@
-Thu Dec 10 10:26:06 UTC 2026
-kind v0.33.0 go1.26.7 darwin/arm64
-v3.18.6+gb76a950
-Client Version: v1.36.4
-Kustomize Version: v5.8.1
-Server Version: v1.36.4
-Colima aarch64 CPU=4 RAM=8309272576
-NAME 	NAMESPACE   	REVISION	UPDATED                            	STATUS  	CHART      	APP VERSION
-fluss	fluss-remote	1       	2026-12-10 19:24:43.42286 +0900 KST	deployed	fluss-1.0.0	1.0.0      

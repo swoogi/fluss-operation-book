@@ -1,6 +1,0 @@
-namespace/fluss-scale condition met
-fluss-scale 네임스페이스 정리 완료
-using docker due to KIND_EXPERIMENTAL_PROVIDER
-Deleting cluster "fluss-book-final-jvttukww" ...
-Deleted nodes: ["fluss-book-final-jvttukww-worker3" "fluss-book-final-jvttukww-worker2" "fluss-book-final-jvttukww-control-plane" "fluss-book-final-jvttukww-worker"]
-dedicated cluster absent after cleanup

@@ -144,6 +144,4 @@ bash examples/kind/dedicated.sh delete "$out" volume
 
 정리 도구는 시작할 때 저장한 Docker 엔진 ID·kube-system UID를 대조하고 전용 네임스페이스 정리가 성공한 뒤 kind를 삭제한다. API 조회 또는 식별자 대조가 실패하면 해당 클러스터와 기록을 남긴다.
 
-호스트의 JSON, SQL 출력과 로그를 보존한다. 같은 실습을 반복할 때는 새 kind와 빈 실행 디렉터리에서 시작한다. [macOS Colima 실행 기록](../../test-results/volume-recovery/2026-12-08-kind-colima.md)
-
-[이미지와 빌드 캐시가 빈 Docker에서 다시 실행한 기록](../../test-results/2026-12-09-cold-kind.md)
+호스트의 JSON, SQL 출력과 로그를 보존한다. 같은 실습을 반복할 때는 새 kind와 빈 실행 디렉터리에서 시작한다. [macOS Colima 실행 기록](../../test-results/reader/ch12.md#새-볼륨의-식별자와-데이터)

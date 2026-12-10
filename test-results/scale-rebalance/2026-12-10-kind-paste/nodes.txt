@@ -1,5 +1,0 @@
-NAME                                STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION             CONTAINER-RUNTIME
-fluss-paste8-192824-control-plane   Ready    control-plane   31s   v1.36.4   10.100.0.3    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-64-generic (arm64)   containerd://2.3.4
-fluss-paste8-192824-worker          Ready    <none>          16s   v1.36.4   10.100.0.4    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-64-generic (arm64)   containerd://2.3.4
-fluss-paste8-192824-worker2         Ready    <none>          16s   v1.36.4   10.100.0.5    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-64-generic (arm64)   containerd://2.3.4
-fluss-paste8-192824-worker3         Ready    <none>          16s   v1.36.4   10.100.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-64-generic (arm64)   containerd://2.3.4

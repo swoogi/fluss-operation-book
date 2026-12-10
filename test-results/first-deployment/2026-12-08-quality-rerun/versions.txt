@@ -1,7 +1,0 @@
-a70771f
-v3.18.6+gb76a950
-kind v0.33.0 go1.26.7 darwin/arm64
-Client Version: v1.36.4
-Kustomize Version: v5.8.1
-github.com/docker/buildx v0.31.1-desktop.1 3d153e82f8d99923062781d390607dabe1679613
-linux aarch64 CPU=4 bytes=8309272576

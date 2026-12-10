@@ -1,3 +1,0 @@
-first: |        1 | first-write |
-pvc: |        1 | first-write |
-placement: |      101 | worker-check |

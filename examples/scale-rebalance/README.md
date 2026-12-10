@@ -46,7 +46,7 @@ bash "$base/deploy.sh" install "$out"
 kubectl --context "$ctx" -n fluss-scale get sts,pods,pvc -o wide
 ```
 
-배포는 4장의 필수 Pod anti-affinity와 2장의 영구 볼륨 구성을 같은 공식 차트에 넘긴다. [새 kind의 이미지 적재·설치 기록](../../test-results/scale-rebalance/2026-12-10-kind-install.md)에서 노드별 이미지와 배포 결과를 볼 수 있다. 최초 설치에는 `tablet.numberOfReplicas=2`를 지정한다. ZooKeeper 준비 최대 150초, Helm 대기 최대 5분, SQL 클라이언트 Pod 준비 최대 180초다. Pod가 Pending이면 해당 Pod와 PVC의 describe 이벤트를 먼저 확인한다.
+배포는 4장의 필수 Pod anti-affinity와 2장의 영구 볼륨 구성을 같은 공식 차트에 넘긴다. [새 kind의 이미지 적재·설치 기록](../../test-results/reader/ch08.md#이미지-적재와-초기-배포)에서 노드별 이미지와 배포 결과를 볼 수 있다. 최초 설치에는 `tablet.numberOfReplicas=2`를 지정한다. ZooKeeper 준비 최대 150초, Helm 대기 최대 5분, SQL 클라이언트 Pod 준비 최대 180초다. Pod가 Pending이면 해당 Pod와 PVC의 describe 이벤트를 먼저 확인한다.
 
 ## 증설 전 기준을 기록한다
 
@@ -100,7 +100,7 @@ window mark rebalance-request &&
   window mark completed
 ```
 
-`wait-status`는 이번 요청의 `rebalance.txt`에서 작업 ID를 정확히 한 행 읽는다. 요청 결과와 상태 결과 모두 열 이름, 표의 끝, 완료 건수가 갖춰진 한 행이어야 한다. 같은 ID의 상태가 두 행이면 실패한다. 이어 같은 ID를 `list_rebalance`로 조회해 상태가 `NOT_STARTED`·`REBALANCING`이면 다시 읽는다. 5분 안에 같은 ID의 `COMPLETED`를 확인하고 종료 코드 0을 반환한 경우에만 다음 블록을 실행한다. ID 불일치나 빈 응답이면 원래 ID를 확인한다. 작업이 하나도 없는 배포에서는 `Empty set`이 돌아왔다. 이미 작업이 있는 배포에 다른 ID를 직접 조회하자 현재 ID를 포함한 서버 오류가 돌아왔다. `FAILED`·`CANCELED`, 조회 오류나 기한 초과이면 현재 배치와 CoordinatorServer 로그를 보존하고 멈춘다. 맨 처음 설정한 `pipefail`과 이 블록의 `&&` 때문에 조회가 실패하면 완료 시각도 기록하지 않는다. 상태를 한 번만 읽을 때는 `sql status 작업ID`에 실제 ID를 지정한다. [새 kind에서 블록을 붙여 넣은 결과와 실패 판정](../../test-results/scale-rebalance/2026-12-10-kind-paste.md)
+`wait-status`는 이번 요청의 `rebalance.txt`에서 작업 ID를 정확히 한 행 읽는다. 요청 결과와 상태 결과 모두 열 이름, 표의 끝, 완료 건수가 갖춰진 한 행이어야 한다. 같은 ID의 상태가 두 행이면 실패한다. 이어 같은 ID를 `list_rebalance`로 조회해 상태가 `NOT_STARTED`·`REBALANCING`이면 다시 읽는다. 5분 안에 같은 ID의 `COMPLETED`를 확인하고 종료 코드 0을 반환한 경우에만 다음 블록을 실행한다. ID 불일치나 빈 응답이면 원래 ID를 확인한다. 작업이 하나도 없는 배포에서는 `Empty set`이 돌아왔다. 이미 작업이 있는 배포에 다른 ID를 직접 조회하자 현재 ID를 포함한 서버 오류가 돌아왔다. `FAILED`·`CANCELED`, 조회 오류나 기한 초과이면 현재 배치와 CoordinatorServer 로그를 보존하고 멈춘다. 맨 처음 설정한 `pipefail`과 이 블록의 `&&` 때문에 조회가 실패하면 완료 시각도 기록하지 않는다. 상태를 한 번만 읽을 때는 `sql status 작업ID`에 실제 ID를 지정한다. [새 kind에서 블록을 붙여 넣은 결과와 실패 판정](../../test-results/reader/ch08.md#작업-id와-완료-상태)
 
 ```bash
 observe | tee "$out/placement-after.json"
@@ -125,7 +125,7 @@ probe stop && probe verify &&
 
 서버 이동 구간은 Coordinator 로그의 UTC 시각을 SQL Pod의 요청 시각과 맞춰 구한다. 여러 호스트에서는 로그 시간대와 두 노드의 시계 오차를 먼저 확인한다. 이동 시작·종료와의 차이가 오차 범위 안인 요청은 경계 표본으로 남긴다. 오차를 모르면 클라이언트에서 측정한 지연과 서버에서 측정한 이동 시간을 따로 보고한다.
 
-12월 9일 지연 측정에서는 208번의 쓰기가 모두 성공했고 poll 1,407회에서 오류는 없었다. 지속 조회와 새 SQL 세션에서 208개 ID와 값을 각각 한 번씩 읽었다. 증설 전 마지막 5초의 최대 쓰기 응답은 416ms, 행 수신은 418ms였고 재배치 명령 구간에는 각각 436ms, 878ms였다. 서버 로그의 이동 구간 732ms 안에 시작한 쓰기는 한 건이었다. 이 쓰기의 대상인 버킷 4는 이미 이동을 마쳤고 당시 재배치 중이던 버킷은 2였다. [구간별 요청 수·지연과 배치 기록](../../test-results/scale-rebalance/2026-12-09-kind-live.md)
+12월 9일 지연 측정에서는 208번의 쓰기가 모두 성공했고 poll 1,407회에서 오류는 없었다. 지속 조회와 새 SQL 세션에서 208개 ID와 값을 각각 한 번씩 읽었다. 증설 전 마지막 5초의 최대 쓰기 응답은 416ms, 행 수신은 418ms였고 재배치 명령 구간에는 각각 436ms, 878ms였다. 서버 로그의 이동 구간 732ms 안에 시작한 쓰기는 한 건이었다. 이 쓰기의 대상인 버킷 4는 이미 이동을 마쳤고 당시 재배치 중이던 버킷은 2였다. [구간별 요청 수·지연과 배치 기록](../../test-results/reader/ch08.md#복제본-배치와-지연)
 
 ## 다음 서버를 추가하기 전
 
@@ -145,4 +145,4 @@ bash examples/first-deployment/collect-logs.sh "$ctx" fluss-scale "$out" \
 bash "$base/cleanup.sh" "$out"
 ```
 
-기록한 컨텍스트에서 네임스페이스 UID가 일치할 때만 삭제한다. PVC도 삭제되므로 데이터를 보존해야 하는 환경에서는 실습 전용 클러스터를 분리한다. 직접 만든 kind는 부록의 절차로 제거한다. 호스트의 JSON과 로그는 남는다. [실제 수행 기록](../../test-results/scale-rebalance/2026-12-08-kind-colima.md) · [작업 ID 검사와 배치 재실행](../../test-results/scale-rebalance/2026-12-08-kind-quality.md)
+기록한 컨텍스트에서 네임스페이스 UID가 일치할 때만 삭제한다. PVC도 삭제되므로 데이터를 보존해야 하는 환경에서는 실습 전용 클러스터를 분리한다. 직접 만든 kind는 부록의 절차로 제거한다. 호스트의 JSON과 로그는 남는다. [실제 수행 기록](../../test-results/reader/ch08.md) · [작업 ID 검사와 배치 재실행](../../test-results/reader/ch08.md#별도-실행의-리더-배치)

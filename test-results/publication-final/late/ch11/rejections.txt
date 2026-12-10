@@ -1,6 +1,0 @@
-baseline missing footer rejected: sql.log: 표 종료와 SQL 완료 건수를 확인하세요.
-baseline extra malformed row rejected: sql.log:37: 결과 행의 열 수와 경계를 확인하세요.
-history missing footer rejected: sql.log: 표 종료와 SQL 완료 건수를 확인하세요.
-history extra malformed row rejected: sql.log:37: 결과 행의 열 수와 경계를 확인하세요.
-recent missing footer rejected: sql.log: 표 종료와 SQL 완료 건수를 확인하세요.
-recent extra malformed row rejected: sql.log:36: 결과 행의 열 수와 경계를 확인하세요.

@@ -124,4 +124,4 @@ bash "$base/cleanup.sh" "$out"
 
 실행 후 공유할 로그에는 Secret·토큰이 포함됐는지 먼저 확인한다.
 
-[macOS·Colima 실행 기록과 장애 진단](../../test-results/rustfs/2026-12-08-kind-colima.md)
+[macOS·Colima 실행 기록과 장애 진단](../../test-results/reader/ch03.md)

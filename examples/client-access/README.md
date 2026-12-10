@@ -84,4 +84,4 @@ bash examples/first-deployment/collect-logs.sh "$ctx" fluss-access "$out" \
 bash "$base/cleanup.sh" "$out"
 ```
 
-[검증 기록](../../test-results/client-access/2026-12-08-kind-colima.md) · [Fluss 인증](https://fluss.apache.org/docs/1.0/security/authentication/) · [ACL과 작업별 권한](https://fluss.apache.org/docs/1.0/security/authorization/)
+[검증 기록](../../test-results/reader/ch05.md#접속과-권한-회수) · [Fluss 인증](https://fluss.apache.org/docs/1.0/security/authentication/) · [ACL과 작업별 권한](https://fluss.apache.org/docs/1.0/security/authorization/)

@@ -1,9 +1,0 @@
-failed-export=1
-fluss-ch01-20261210204812-74787
-Deleted nodes: ["fluss-ch01-20261210204812-74787-control-plane"]
-failed export: using docker due to KIND_EXPERIMENTAL_PROVIDER
-ERROR: failed to list nodes: command "docker ps -a --filter label=io.x-k8s.kind.cluster=fluss-ch01-20261210204812-74787 --format '{{.Names}}'" failed with error: exit status 1
-
-Command Output: Failed to initialize: unable to resolve docker endpoint: context "missing-issue-1-engine": context not found: open $HOME/.docker/contexts/meta/5f9ef2466aca7a1ea3fe3ba6d956c606f2714375d86d5d0e7b9f96b0ac506e50/meta.json: no such file or directory
-
-successful export contained: fluss-ch01-20261210204812-74787-control-plane/journal.log, fluss-ch01-20261210204812-74787-control-plane/kubelet.log

@@ -1,8 +1,0 @@
-read-down-retry verified IDs [1001, 1003]
-1001 before confirmed final rows 1
-1002 short unconfirmed final rows 0
-1003 down confirmed final rows 1
-1004 restored confirmed final rows 1
-confirmed writes matched once; all attempted IDs reconciled
-worker stopped: replacement leader, ISR 2 and both SQL probes confirmed
-worker started: Node Ready and ISR 3 observed

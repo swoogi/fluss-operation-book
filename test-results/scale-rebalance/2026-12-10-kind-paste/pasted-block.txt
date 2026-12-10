@@ -1,4 +1,0 @@
-window mark rebalance-request &&
-  sql rebalance | tee "$out/rebalance.txt" &&
-  sql wait-status | tee "$out/status.txt" &&
-  window mark completed

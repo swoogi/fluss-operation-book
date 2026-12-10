@@ -130,4 +130,4 @@ bash examples/first-deployment/collect-logs.sh "$ctx" fluss-first "$run_dir" \
 bash "$base/cleanup.sh" "$run_dir"
 ```
 
-[실행 기록](../../test-results/first-deployment/2026-12-08-kind-colima.md) · [공식 Helm 차트 배포 문서](https://fluss.apache.org/docs/1.0/install-deploy/deploying-with-helm/)
+[실행 기록](../../test-results/reader/ch01.md) · [공식 Helm 차트 배포 문서](https://fluss.apache.org/docs/1.0/install-deploy/deploying-with-helm/)

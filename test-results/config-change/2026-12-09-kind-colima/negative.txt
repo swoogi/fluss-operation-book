@@ -1,9 +1,0 @@
-original archive, strict 1 read-three.log: expected SQL columns ('source_table', 'event_id', 'note')
-original archive, combined 0 Legacy combined results: 701, 702, 703 once each; source table unverified.
-original archive, renamed ID 1 05-restored.txt: table ID changed for original_events
-new sample, strict 0 Both fresh reads: original_events=701,702; changed_events=703, once each.
-new sample, changed table ID 1 05-restored.txt: table ID changed for original_events
-new sample, duplicate table ID 1 02-pending.txt: duplicate table ID
-read-three.log 703 in wrong table 1 read-three.log: SQL rows differ from [('original_events', '701', 'before'), ('original_events', '702', 'after-change'), ('changed_events', '703', 'three-buckets')]
-read-one.log 703 in wrong table 1 read-one.log: SQL rows differ from [('original_events', '701', 'before'), ('original_events', '702', 'after-change'), ('changed_events', '703', 'three-buckets')]
-new sample, truncated result 1 read-one.log: incomplete SQL result

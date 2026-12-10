@@ -1,3 +1,0 @@
-writes {'ok': 209} polls {'ok': 212, 'empty': 1184}
-fresh rows 209 stream rows 209 unconfirmed IDs present in fresh read []
-PASS: every confirmed ID and note read exactly once, all observed rows reconciled.

@@ -1,6 +1,0 @@
-NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE                          NOMINATED NODE   READINESS GATES
-coordinator-server-0            1/1     Running   0          78s   10.244.1.9    fluss-volume-151506-worker3   <none>           <none>
-flink-client                    1/1     Running   0          6s    10.244.2.8    fluss-volume-151506-worker    <none>           <none>
-tablet-server-0                 1/1     Running   0          78s   10.244.2.7    fluss-volume-151506-worker    <none>           <none>
-tablet-server-1                 1/1     Running   0          53s   10.244.1.11   fluss-volume-151506-worker3   <none>           <none>
-zk-zookeeper-5ff945bff4-rhq48   1/1     Running   0          84s   10.244.3.6    fluss-volume-151506-worker2   <none>           <none>

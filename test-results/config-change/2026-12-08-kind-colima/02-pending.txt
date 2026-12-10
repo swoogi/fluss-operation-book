@@ -1,9 +1,0 @@
-UTC 2026-12-08T03:57:44Z
-REVISION	UPDATED                 	STATUS  	CHART      	APP VERSION	DESCRIPTION
-2       	Tue Dec  8 12:57:38 2026	deployed	fluss-1.0.0	1.0.0      	Upgrade complete
-default.bucket.number: 3
-POD                    UID                                    STARTED                RESTARTS
-coordinator-server-0   f16f1367-06bd-4328-9780-2b3fbf9dbf97   2026-12-08T03:55:53Z   0
-tablet-server-0        0cb8e998-be05-409f-9b06-65f7bb9a85d1   2026-12-08T03:55:57Z   0
-original_events table_id=1 buckets=1
-pending_events table_id=2 buckets=1

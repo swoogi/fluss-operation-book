@@ -1,2 +1,0 @@
-    zookeeper.address: zk.shared.svc.cluster.local:2181
-    zookeeper.path.root: /fluss-dev-team

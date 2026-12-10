@@ -1,1 +1,0 @@
-log.replica.min-in-sync-replicas-number: 2

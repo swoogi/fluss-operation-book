@@ -113,4 +113,4 @@ bash examples/first-deployment/collect-logs.sh "$ctx" fluss-placement "$out" \
 bash "$base/cleanup.sh" "$out"
 ```
 
-실행 기록의 UID를 확인한 네임스페이스만 삭제한다. 직접 만든 전용 kind는 부록 절차로 제거한다. 실행 결과와 로그는 호스트에 남는다. [실행 기록](../../test-results/worker-placement/2026-12-08-kind-colima.md)
+실행 기록의 UID를 확인한 네임스페이스만 삭제한다. 직접 만든 전용 kind는 부록 절차로 제거한다. 실행 결과와 로그는 호스트에 남는다. [실행 기록](../../test-results/reader/ch04.md#첫-배치)

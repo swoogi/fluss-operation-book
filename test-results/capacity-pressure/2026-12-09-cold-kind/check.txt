@@ -1,4 +1,0 @@
-fluss-capacity-211142-worker3 log_bytes 0 4409416 8811576 8811576 available_bytes 71108608 66690048 62287872 62287872
-fluss-capacity-211142-worker log_bytes 0 4409416 8811576 8811576 available_bytes 40859648 36440064 32037888 62958592
-fluss-capacity-211142-worker2 log_bytes 0 0 0 0 available_bytes 55989248 55989248 55988224 55988224
-grew fluss-capacity-211142-worker all 32768 IDs and payloads matched before and after

@@ -1,6 +1,0 @@
-|                                                                                                         result |
-+----------------------------------------------------------------------------------------------------------------+
-|     resource="cluster.fluss.probe_events";permission="ALLOW";principal="User:reader";operation="READ";host="*" |
-| resource="cluster.fluss.probe_events";permission="ALLOW";principal="User:reader";operation="DESCRIBE";host="*" |
-+----------------------------------------------------------------------------------------------------------------+
-2 rows in set

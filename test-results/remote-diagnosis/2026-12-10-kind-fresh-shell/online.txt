@@ -1,2 +1,0 @@
-service/rustfs-data patched
-mode=online ready_endpoints=10.244.0.8

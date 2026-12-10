@@ -1,2 +1,0 @@
-새 Pod UID와 같은 PVC·PV 연결 확인
-same log paths; fresh SQL before and after: 1 first-write

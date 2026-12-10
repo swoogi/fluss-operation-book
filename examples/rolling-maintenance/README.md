@@ -1,6 +1,6 @@
 # TabletServer를 한 대씩 교체하기
 
-Fluss 버전과 Helm 리비전을 고정하고 세 TabletServer의 Pod를 하나씩 교체한다. 각 교체의 승인 조건은 클러스터 건강 상태, 버킷별 리더·ISR, Pod와 PVC 연결, 이미 쓴 행과 새로 쓴 행을 읽은 결과다. 9장 원고 · [원고 순서로 실행한 kind 기록](../../test-results/rolling-maintenance/2026-12-09-kind-reader.md)
+Fluss 버전과 Helm 리비전을 고정하고 세 TabletServer의 Pod를 하나씩 교체한다. 각 교체의 승인 조건은 클러스터 건강 상태, 버킷별 리더·ISR, Pod와 PVC 연결, 이미 쓴 행과 새로 쓴 행을 읽은 결과다. 9장 원고 · [원고 순서로 실행한 kind 기록](../../test-results/reader/ch09.md#퇴거와-복귀-후-sql)
 
 ## 전용 환경 배포
 
@@ -127,4 +127,4 @@ bash "$base/cleanup.sh" "$out"
 
 정리는 시작할 때 기록한 UID의 전용 네임스페이스와 그 안의 PVC를 삭제한다. PV 회수는 StorageClass 정책을 따른다. 직접 만든 kind 클러스터는 부록의 정리 절차로 마무리한다. 호스트의 SQL 결과와 표본 JSON은 남는다.
 
-[퇴거 전후의 건강 표본과 SQL 재실행 기록](../../test-results/rolling-maintenance/2026-12-08-kind-quality.md)
+[퇴거 전후의 건강 상태와 복귀 후 SQL](../../test-results/reader/ch09.md#퇴거와-복귀-후-sql)

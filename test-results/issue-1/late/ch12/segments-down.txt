@@ -1,4 +1,0 @@
-tablet-server-0
-736 828f78a6fb0358e0626e38fd2e04afb0d5a53b73a3ffdc3a938dc21640dc7af3  /tmp/fluss/data/ops/volume_events-0/log-0/00000000000000000000.log
-tablet-server-1
-736 828f78a6fb0358e0626e38fd2e04afb0d5a53b73a3ffdc3a938dc21640dc7af3  /tmp/fluss/data/ops/volume_events-0/log-0/00000000000000000000.log

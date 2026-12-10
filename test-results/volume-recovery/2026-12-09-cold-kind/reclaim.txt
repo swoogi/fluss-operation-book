@@ -1,3 +1,0 @@
-pvc/data-tablet-server-2 removed
-persistentvolume/pvc-c417d8dc-e9ee-48d3-bff5-050424702358 condition met
-pv/pvc-c417d8dc-e9ee-48d3-bff5-050424702358 removed

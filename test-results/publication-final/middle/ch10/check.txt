@@ -1,3 +1,0 @@
-valid accepted {1001: 1}
-wrong rejected: read-down: event_id, note 결과 표 하나가 필요합니다.
-missing-header rejected: read-down: event_id, note 결과 표 하나가 필요합니다.

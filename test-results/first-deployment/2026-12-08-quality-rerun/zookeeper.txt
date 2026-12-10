@@ -1,3 +1,0 @@
-      zookeeper.address: zk-zookeeper.fluss-first.svc.cluster.local:2181
-      zookeeper.path.root: /fluss
-    name: fluss-conf-file

@@ -1,1 +1,0 @@
-> INSERT INTO ops.capacity_events VALUES (32769, 'pressure-retry')[INFO] Complete execution of the SQL update statement.

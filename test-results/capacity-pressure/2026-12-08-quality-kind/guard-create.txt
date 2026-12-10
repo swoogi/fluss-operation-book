@@ -1,2 +1,0 @@
-persistentvolume/quality-check-pv created
-persistentvolume "quality-check-pv" deleted

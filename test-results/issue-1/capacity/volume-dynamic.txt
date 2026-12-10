@@ -1,6 +1,0 @@
-NAME                                            STATUS   ROLES           AGE   VERSION   ZONE
-fluss-ch01-20261210204812-74787-control-plane   Ready    control-plane   29s   v1.36.4   
-pod=dynamic claim=dynamic pv=pvc-71b4a2e3-5c1b-411f-9ffd-a8f692925743 class=standard
-{"required":{"nodeSelectorTerms":[{"matchExpressions":[{"key":"kubernetes.io/hostname","operator":"In","values":["fluss-ch01-20261210204812-74787-control-plane"]}]}]}}
-DRIVER                  MODE
-rancher.io/local-path   WaitForFirstConsumer

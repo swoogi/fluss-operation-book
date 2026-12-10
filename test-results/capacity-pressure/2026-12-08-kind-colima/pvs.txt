@@ -1,4 +1,0 @@
-NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                                 STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE     VOLUMEMODE
-pvc-7d3c71d1-e7cb-4f3c-b308-0fe48ffccf6a   16Mi       RWO            Delete           Bound    fluss-capacity/data-tablet-server-0   standard       <unset>                          2m27s   Filesystem
-pvc-9e0bf2f7-f506-4025-ae44-002ed0447647   16Mi       RWO            Delete           Bound    fluss-capacity/data-tablet-server-1   standard       <unset>                          2m5s    Filesystem
-pvc-d272a16f-00d0-4a70-97e4-02eef03057ab   16Mi       RWO            Delete           Bound    fluss-capacity/data-tablet-server-2   standard       <unset>                          103s    Filesystem

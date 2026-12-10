@@ -1,8 +1,0 @@
-Wed Dec  9 09:38:31 UTC 2026
-colima
-kind v0.33.0 go1.26.7 darwin/arm64
-v3.18.6+gb76a950
-Client Version: v1.36.4
-Kustomize Version: v5.8.1
-Server Version: v1.36.4
-platform=aarch64 CPU=4 memory=8309272576

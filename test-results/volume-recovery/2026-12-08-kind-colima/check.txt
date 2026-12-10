@@ -1,9 +1,0 @@
-before leader 2 isr [0, 1, 2]
-down leader 1 isr [0, 1]
-lost leader 1 isr [0, 1]
-after leader 1 isr [0, 1, 2]
-PASS: surviving segments and replacement segments match
-1201 read 1201
-1202 read 1201, 1202
-1203 read 1201, 1202, 1203
-PASS: target PVC/PV replaced, other volumes retained, all ISR and rows restored

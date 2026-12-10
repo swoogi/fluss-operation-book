@@ -1,6 +1,0 @@
-Filesystem at /dev/loop0 is mounted on /var/local-path-provisioner; on-line resizing required
-old_desc_blocks = 1, new_desc_blocks = 1
-The filesystem on /dev/loop0 is now 81920 (1k) blocks long.
-
-Filesystem     1024-blocks  Used Available Capacity Mounted on
-/dev/loop0           71135  8669     61483      13% /var/local-path-provisioner

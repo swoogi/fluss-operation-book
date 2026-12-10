@@ -89,4 +89,4 @@ bash examples/first-deployment/collect-logs.sh "$ctx" fluss-config "$out" \
 bash "$base/cleanup.sh" "$out"
 ```
 
-정리 도구는 시작할 때 기록한 컨텍스트와 UID에 맞는 전용 네임스페이스를 삭제한다. 이 네임스페이스의 테이블·PVC도 함께 정리되며 호스트 기록은 남는다. 실습을 위해 만든 kind는 부록의 정리 절차로 제거한다. [실행 기록](../../test-results/config-change/2026-12-08-kind-colima.md) · [UID 거부와 원복 재실행](../../test-results/config-change/2026-12-08-kind-quality.md) · [테이블 ID와 출처별 행 재실행](../../test-results/middle-editorial-2026-12-09.md)
+정리 도구는 시작할 때 기록한 컨텍스트와 UID에 맞는 전용 네임스페이스를 삭제한다. 이 네임스페이스의 테이블·PVC도 함께 정리되며 호스트 기록은 남는다. 실습을 위해 만든 kind는 부록의 정리 절차로 제거한다. [실행 기록](../../test-results/reader/ch07.md#서버-설정과-테이블) · [UID가 다른 변경 요청의 거부](../../test-results/reader/ch07.md#다른-uid의-변경-요청) · [테이블 ID와 출처별 행 재실행](../../test-results/reader/ch07.md#테이블-id와-조회-결과)

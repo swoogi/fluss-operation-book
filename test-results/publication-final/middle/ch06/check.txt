@@ -1,4 +1,0 @@
-same_processes=yes same_labels=yes
-local_end_offset=0->6 delta=6
-table_messages_per_second=0.0->0.1
-rows=6 event_ids=601..606 notes_match=yes

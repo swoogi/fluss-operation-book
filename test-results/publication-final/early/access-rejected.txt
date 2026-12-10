@@ -1,2 +1,0 @@
-after-describe: expected event_id BIGINT and note STRING in that order
-after-describe.log: 표 종료와 SQL 완료 건수를 확인하세요.

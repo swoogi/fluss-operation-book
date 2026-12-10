@@ -1,6 +1,0 @@
-eviction_request_utc=2026-12-09T13:39:19Z pod=tablet-server-2 via=tablet-server-0
-PASS 900, 901
-eviction_request_utc=2026-12-09T13:40:28Z pod=tablet-server-1 via=tablet-server-2
-PASS 900, 901, 902
-eviction_request_utc=2026-12-09T13:41:37Z pod=tablet-server-0 via=tablet-server-1
-PASS 900, 901, 902, 903

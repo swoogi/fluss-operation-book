@@ -56,7 +56,7 @@ kubectl -n kube-system rollout status daemonset/kube-proxy --timeout=120s
 kubectl -n kube-system rollout status deployment/coredns --timeout=120s
 ```
 
-같은 셸에서 장별 예제로 이동한다. Continue with the chapter README in this shell. If systemd or kube-proxy reports “too many open files” on WSL 2, inspect the Docker host’s inotify limits. See the [kind troubleshooting guide](https://kind.sigs.k8s.io/docs/user/known-issues/#pod-errors-due-to-too-many-open-files) and the [WSL 2 run](../test-results/2026-12-10-wsl2-example-fixes.md).
+같은 셸에서 장별 예제로 이동한다. Continue with the chapter README in this shell. If systemd or kube-proxy reports “too many open files” on WSL 2, inspect the Docker host’s inotify limits. See the [kind troubleshooting guide](https://kind.sigs.k8s.io/docs/user/known-issues/#pod-errors-due-to-too-many-open-files) and the [WSL 2 run](../test-results/reader/ch11.md#intel-wsl-2에서-관찰한-결과).
 
 ## 정리 · Cleanup
 

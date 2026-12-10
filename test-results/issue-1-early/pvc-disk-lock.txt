@@ -1,1 +1,0 @@
-2026-12-10 11:06:58,304 WARN  org.apache.fluss.client.write.Sender                         [] - Get error write response on table bucket TableBucket{tableId=0, bucket=0}, retrying (2147483647 attempts left). Error: DISK_WRITE_LOCKED. Error Message: TabletServer 0 has rejected writes because the data disk usage reached 85.14% (limit: 85.00%). Free up space or scale the cluster.

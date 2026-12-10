@@ -165,4 +165,4 @@ else
 fi
 ```
 
-[실행 기록](../../test-results/tablet-pvc/2026-12-08-kind-colima.md) · [Kubernetes StatefulSet](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/) · [PersistentVolume](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)
+[실행 기록](../../test-results/reader/ch02.md) · [Kubernetes StatefulSet](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/) · [PersistentVolume](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)

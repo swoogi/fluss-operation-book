@@ -1,9 +1,0 @@
-using docker due to KIND_EXPERIMENTAL_PROVIDER
-PV가 남아 있습니다:
-persistentvolume/pvc-7c89cdc0-e0ff-417a-b2af-e9304cec0d4d
-persistentvolume/pvc-dd5b7292-d9ed-4810-9c12-923bab4da7e7
-persistentvolume/pvc-f90260c7-d4f3-486e-8b92-c58c83abe88c
-/dev/loop0
-/dev/loop1
-/dev/loop2
-exit=1

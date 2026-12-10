@@ -1,6 +1,0 @@
-UTC 2026-12-08T04:42:41Z
-NAME                      READY   STATUS    RESTARTS   AGE     IP           NODE                              NOMINATED NODE   READINESS GATES
-rustfs-7b4fc786d6-clrqk   1/1     Running   0          3m28s   10.244.0.8   fluss-diag-133823-control-plane   <none>           <none>
-rustfs ready=10.244.0.8
-rustfs-data ready=none
-[2026-12-08 04:39:19]         0B fluss/

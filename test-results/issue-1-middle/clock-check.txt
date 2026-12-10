@@ -1,2 +1,0 @@
-original duration_ms 732 writes 1 ack_ms {'p95': 343.759, 'max': 343.759} overlap [810128, 810129]
-coordinator +200ms duration_ms 732 writes 2 ack_ms {'p95': 435.731, 'max': 435.731} overlap [810128, 810129, 810130]

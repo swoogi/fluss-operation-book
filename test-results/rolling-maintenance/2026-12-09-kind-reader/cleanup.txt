@@ -1,5 +1,0 @@
-namespace/fluss-roll condition met
-fluss-roll 네임스페이스 정리 완료
-Deleted nodes: ["fluss-ch01-20261209223527-71458-worker" "fluss-ch01-20261209223527-71458-control-plane" "fluss-ch01-20261209223527-71458-worker3" "fluss-ch01-20261209223527-71458-worker2"]
-Remaining node containers: 0
-PV objects after namespace cleanup: 0

@@ -1,2 +1,0 @@
-fluss-ch01-20261208145256-44447-control-plane   Ready    control-plane   20s   v1.36.4   10.100.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-64-generic (arm64)   containerd://2.3.4
-standard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  17s

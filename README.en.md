@@ -1,11 +1,11 @@
 # Apache Fluss on Kubernetes — hands-on labs
 
-[한국어](README.md) · [Local kind setup](docs/kind.md) · [Recorded runs](test-results/)
+[한국어](README.md) · [Local kind setup](docs/kind.md) · [Selected run records](test-results/reader/README.md)
 
 The Korean and English editions share the same manifests, Helm values, SQL and scripts. Use the tag printed in your edition. Chapter walkthroughs in this release are written in Korean. The paths and commands are shared across languages.
 
 ```bash
-git clone --branch labs-2026-12-10-r5 --depth 1 \
+git clone --branch labs-2026-12-10-r6 --depth 1 \
   https://github.com/swoogi/fluss-operation-book.git
 cd fluss-operation-book
 git describe --tags --exact-match
@@ -28,6 +28,6 @@ Run commands in Bash from the repository root. The labs use Fluss and its Helm c
 | 11 | [Diagnose remote storage access and restore reads](examples/remote-diagnosis/README.md) |
 | 12 | [Recover from loss of a TabletServer volume](examples/volume-recovery/README.md) |
 | 13 | [Measure disk pressure and expand a filesystem](examples/capacity-pressure/README.md) |
-| 14 | Inspect [replica volumes](examples/volume-recovery/inspect-replica-volume.sh) and use the [recorded runs](test-results/) to assess a production deployment. |
+| 14 | Inspect [replica volumes](examples/volume-recovery/inspect-replica-volume.sh) and use the [selected run records](test-results/reader/README.md) to assess a production deployment. |
 
-See the [kind regression results](test-results/publication-final/README.md) for this revision. The Intel WSL 2 run from the previous revision covers SQL image loading in chapters 6 and 7 and the outage and recovery sequence in chapter 11. See the [verification record](test-results/2026-12-10-wsl2-example-fixes.md). Save the logs and measurements you need before running each lab’s cleanup commands.
+See the [measurements and outcomes cited in the book](test-results/reader/README.md) for this revision. The Intel WSL 2 run from the previous revision covers SQL image loading in chapters 6 and 7 and the outage and recovery sequence in chapter 11. See the [verification record](test-results/reader/ch11.md#intel-wsl-2에서-관찰한-결과). Save the logs and measurements you need before running each lab’s cleanup commands.

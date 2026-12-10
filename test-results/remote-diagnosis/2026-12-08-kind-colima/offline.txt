@@ -1,2 +1,0 @@
-service/rustfs-data patched
-mode=offline ready_endpoints=none

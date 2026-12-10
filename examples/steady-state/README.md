@@ -85,4 +85,4 @@ bash examples/first-deployment/collect-logs.sh "$ctx" fluss-baseline "$out" \
 bash "$base/cleanup.sh" "$out"
 ```
 
-정리 도구는 컨텍스트·네임스페이스 UID를 대조한 뒤 이 네임스페이스와 임시 저장 데이터를 삭제한다. 직접 만든 전용 kind는 부록 절차로 제거한다. 호스트의 SQL 출력과 JSON 관찰 기록은 보존한다. [실행 기록](../../test-results/steady-state/2026-12-08-kind-colima.md)
+정리 도구는 컨텍스트·네임스페이스 UID를 대조한 뒤 이 네임스페이스와 임시 저장 데이터를 삭제한다. 직접 만든 전용 kind는 부록 절차로 제거한다. 호스트의 SQL 출력과 JSON 관찰 기록은 보존한다. [실행 기록](../../test-results/reader/ch06.md#여섯-행-입력-전후)

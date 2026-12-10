@@ -142,6 +142,4 @@ bash examples/kind/dedicated.sh delete "$out" outage
 
 정리 도구는 시작할 때 저장한 Docker 엔진 ID·kube-system UID를 대조하고 전용 네임스페이스 정리가 성공한 뒤 kind를 삭제한다. API 조회 또는 식별자 대조가 실패하면 해당 클러스터와 기록을 남긴다.
 
-`cleanup.sh`는 시작 시 기록한 UID로 네임스페이스를 삭제한다. PV의 최종 상태도 보존하려면 정리 블록을 실행하기 전에 `kubectl --context "kind-$lab" get pv`로 확인한다. 호스트의 SQL·표본 파일은 보존한다. [실행 결과](../../test-results/worker-outage/2026-12-08-kind-colima.md)
-
-[이미지와 빌드 캐시가 빈 Docker에서 다시 실행한 기록](../../test-results/2026-12-09-cold-kind.md)
+`cleanup.sh`는 시작 시 기록한 UID로 네임스페이스를 삭제한다. PV의 최종 상태도 보존하려면 정리 블록을 실행하기 전에 `kubectl --context "kind-$lab" get pv`로 확인한다. 호스트의 SQL·표본 파일은 보존한다. [실행 결과](../../test-results/reader/ch10.md#중단과-복구-시간표)

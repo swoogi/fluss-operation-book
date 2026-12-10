@@ -1,3 +1,0 @@
-fluss-placement 네임스페이스 정리 완료
-Deleted nodes: ["fluss-ch01-20261208151946-55214-worker2" "fluss-ch01-20261208151946-55214-control-plane" "fluss-ch01-20261208151946-55214-worker3" "fluss-ch01-20261208151946-55214-worker"]
-finished placement and removed node containers

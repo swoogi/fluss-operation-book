@@ -33,6 +33,6 @@ helm template fluss fluss --version 1.0.0 \
 
 ### kind 환경 준비
 
-[부록 「로컬 실습 환경 준비」](../docs/kind.md)의 순서대로 실행한다. 고정한 노드 이미지는 Kubernetes 1.36.4다. 클러스터를 만든 뒤 해당 컨텍스트의 `kubectl version`에서 서버 버전을 읽고, `helm version --short`의 버전이 [Helm 공식 지원표](https://helm.sh/docs/v3/topics/version_skew/)에서 이 서버를 지원하는지 확인한다. 1.36.x는 Helm 3.21.x와 3.22.x의 범위에 들며, [8장 재실습](../test-results/scale-rebalance/2026-12-10-kind-paste.md)에서는 3.22.2를 사용했다. 이름과 kubeconfig는 실행별로 분리한다. 노드와 스토리지 클래스를 관찰하고 로그를 보존한 뒤 [장 전용 정리 스크립트](ch01-kind/cleanup.sh)에 실행 기록 디렉터리를 전달한다. [macOS 실행 기록](../test-results/ch01/2026-12-08-kind-small.md)
+[부록 「로컬 실습 환경 준비」](../docs/kind.md)의 순서대로 실행한다. 고정한 노드 이미지는 Kubernetes 1.36.4다. 클러스터를 만든 뒤 해당 컨텍스트의 `kubectl version`에서 서버 버전을 읽고, `helm version --short`의 버전이 [Helm 공식 지원표](https://helm.sh/docs/v3/topics/version_skew/)에서 이 서버를 지원하는지 확인한다. 1.36.x는 Helm 3.21.x와 3.22.x의 범위에 들며, [8장의 도구 버전 기록](../test-results/scale-rebalance/2026-12-10-kind-paste/versions.txt)에서는 3.22.2를 사용했다. 이름과 kubeconfig는 실행별로 분리한다. 노드와 스토리지 클래스를 관찰하고 로그를 보존한 뒤 [장 전용 정리 스크립트](ch01-kind/cleanup.sh)에 실행 기록 디렉터리를 전달한다.
 
 Fluss 실제 배포에는 ZooKeeper가 별도로 필요하다. 공식 차트 기본 주소는 같은 네임스페이스의 `zk-zookeeper` Service를 가리킨다. 다른 이름을 쓰면 `configurationOverrides.zookeeper.address`를 실제 주소로 지정한다. PVC와 원격 저장소의 자격 증명과 리소스 요구량은 각 예제의 시작 조건을 참조한다. 다중 워커 환경은 동일 호스트의 자원을 공유한다.

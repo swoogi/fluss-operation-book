@@ -1,5 +1,0 @@
-missing_required_1001 exit=1: read-down-retry: 누락된 완료 ID 또는 시도하지 않은 ID
-changed_payload exit=1: read-down-retry: ID 중복 또는 내용 불일치
-duplicate_1001 exit=1: read-down-retry: ID 중복 또는 내용 불일치
-unexpected_id exit=1: read-down-retry: 누락된 완료 ID 또는 시도하지 않은 ID
-unattempted_at_start exit=1: read-down-retry: 누락된 완료 ID 또는 시도하지 않은 ID
