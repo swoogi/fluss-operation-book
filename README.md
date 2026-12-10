@@ -5,7 +5,7 @@
 한국어판과 영문판에서 함께 사용하는 Helm 값, Kubernetes 매니페스트, SQL, 실습 스크립트와 관찰 기록이다. 책에 표시한 태그를 받으면 같은 예제를 실행할 수 있다.
 
 ```bash
-git clone --branch labs-2026-12-10-r4 --depth 1 \
+git clone --branch labs-2026-12-10-r5 --depth 1 \
   https://github.com/swoogi/fluss-operation-book.git
 cd fluss-operation-book
 git describe --tags --exact-match

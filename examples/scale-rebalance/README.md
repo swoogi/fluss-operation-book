@@ -37,6 +37,8 @@ docker image save --platform "$platform" -o "$out/images.tar" \
   rm "$out/images.tar"
 ```
 
+이 장의 설치·증설 스크립트는 클러스터 DNS 도메인이 `cluster.local`인 환경을 전제로 한다. 다른 도메인을 쓰려면 1장처럼 ZooKeeper 주소와 두 Fluss 서버의 광고 주소를 해당 도메인에 맞춰야 한다.
+
 일반 Kubernetes 클러스터에서는 위 kind 블록을 건너뛰고, 노드에서 가져올 수 있는 1장 SQL 클라이언트 이미지의 전체 주소를 `CLIENT_IMAGE` 환경 변수로 내보낸다. 준비가 끝나면 두 환경 모두 같은 설치 명령을 실행한다.
 
 ```bash

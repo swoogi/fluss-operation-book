@@ -6,6 +6,8 @@
 
 Bash, Python 3, kubectl, Helm 3와 전용 네임스페이스를 생성·정리할 수 있는 Kubernetes 컨텍스트가 필요하다. Pod 상태·로그 및 `pods/exec`를 사용하는 권한과 해당 네임스페이스의 `pods/proxy`에 대한 GET 권한을 확인한다. 이 예제는 Kubernetes API를 통해 선택한 Pod의 9249번 포트를 읽는다. Fluss 메트릭을 외부에 공개하거나 Prometheus 서버를 설치하는 단계는 없다. 관찰 도구는 Python 표준 라이브러리를 쓴다.
 
+이 장의 배포 스크립트는 클러스터 DNS 도메인이 `cluster.local`인 환경을 전제로 한다. 다른 도메인을 쓰려면 1장처럼 ZooKeeper 주소와 두 Fluss 서버의 광고 주소를 해당 도메인에 맞춰야 한다.
+
 [1장 SQL 이미지](../first-deployment/README.md)를 준비한다. 일반 클러스터에서는 1장에서 게시한 이미지의 전체 주소를 설치기에도 전달한다. 같은 Bash에서 `export CLIENT_IMAGE="${client_image:?}"`를 실행한다. 단일 노드 kind에서는 다음과 같이 검증에 사용한 클라이언트 이미지를 적재할 수 있다. 클러스터 생성 절차와 독립 kubeconfig는 [부록](../../docs/kind.md)을 참조한다. 아래 명령은 저장소 루트에서 같은 Bash 세션으로 실행한다.
 
 ```bash

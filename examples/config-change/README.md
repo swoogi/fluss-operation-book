@@ -17,6 +17,8 @@ out=$(mktemp -d "$PWD/.local/config-change.XXXXXXXX")
 
 ### kind에 SQL 클라이언트 이미지 적재
 
+이 장의 설치·설정 변경 스크립트는 클러스터 DNS 도메인이 `cluster.local`인 환경을 전제로 한다. 다른 도메인을 쓰려면 1장처럼 ZooKeeper 주소와 두 Fluss 서버의 광고 주소를 해당 도메인에 맞춰야 한다.
+
 `ctx`는 부록에서 만든 `kind-<클러스터 이름>` 컨텍스트다. 아래 명령은 이 컨텍스트의 노드 아키텍처를 읽어 1장의 이미지를 저장하고 적재한다. 일반 클러스터에서는 1장에서 게시한 이미지의 전체 주소를 같은 Bash에서 `export CLIENT_IMAGE="${client_image:?}"`로 내보내고 적재 블록을 건너뛴다.
 
 ```bash

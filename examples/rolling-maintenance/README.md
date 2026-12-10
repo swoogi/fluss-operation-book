@@ -36,6 +36,8 @@ docker image save --platform "$platform" -o "$out/images.tar" \
   rm "$out/images.tar"
 ```
 
+이 장의 배포 스크립트는 클러스터 DNS 도메인이 `cluster.local`인 환경을 전제로 한다. 다른 도메인을 쓰려면 1장처럼 ZooKeeper 주소와 두 Fluss 서버의 광고 주소를 해당 도메인에 맞춰야 한다.
+
 일반 Kubernetes에서는 위 블록 대신 노드가 가져올 수 있는 SQL 이미지의 전체 주소를 `CLIENT_IMAGE`로 내보낸다. 1장에서 게시한 주소가 `client_image`에 있다면 `export CLIENT_IMAGE="$client_image"`를 실행한다. 두 환경 모두 이미지 준비가 끝난 뒤 아래 배포 명령을 실행한다.
 
 ```bash
