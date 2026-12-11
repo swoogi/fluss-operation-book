@@ -46,7 +46,7 @@ case "$action" in
     echo 'probe ready'
     ;;
   stop)
-    in_pod test -d "$remote"
+    in_pod test -d "$remote" || { echo '회수할 연속 관측 작업이 없습니다.' >&2; exit 1; }
     in_pod touch "$remote/stop"
     complete=0
     if in_pod sh -c '
@@ -62,8 +62,10 @@ case "$action" in
     else
       echo incomplete > "$out/probe-exit-code"
     fi
-    in_pod cat "$remote/events.tsv" > "$out/probe.tsv"
-    [[ $(cat "$out/probe-exit-code") == 0 ]] ||
+    if in_pod test -f "$remote/events.tsv"; then
+      in_pod cat "$remote/events.tsv" > "$out/probe.tsv"
+    fi
+    [[ $(cat "$out/probe-exit-code") == 0 && -s $out/probe.tsv ]] ||
       { echo '관찰 도구 종료 상태를 확인하세요. 수집한 파일을 보존합니다.' >&2; exit 1; }
     ;;
   verify)

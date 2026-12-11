@@ -16,7 +16,7 @@ export CLIENT_IMAGE="${client_image:?게시한 이미지 주소를 client_image�
 
 저장소 루트에서 같은 Bash 세션을 사용한다. 이 장의 전용 네임스페이스는 `fluss-access`다. 비어 있는 새 환경에서 시작하며 실습 종료 시 네임스페이스 안의 Secret, 데이터, Pod를 삭제한다. 준비 도구는 기존 네임스페이스가 있으면 중지한다. 실행 로그에는 비밀번호를 출력하지 않도록 SQL 밖에서 JAAS 파일을 읽는다. 원본 서버·클라이언트 로그는 개인 작업 디렉터리에 보존한다.
 
-아래 `domain`에는 1장에서 Pod의 DNS 검색 목록으로 확인한 클러스터 도메인을 넣는다. 설치기는 이 값을 ZooKeeper 주소와 두 서버의 광고 주소에 적용한다.
+설치기는 ZooKeeper Pod의 DNS 검색 목록에서 읽은 `cluster_dns_domain`을 출력하고 ZooKeeper 주소와 두 서버의 광고 주소에 적용한다. 1장에서 확인한 도메인을 직접 지정할 때는 `setup.sh`의 세 번째 인수로 전달한다.
 
 ```bash
 ctx=$(kubectl config current-context)
@@ -24,8 +24,7 @@ kubectl --context "$ctx" cluster-info
 base=examples/client-access
 mkdir -p .local
 out=$(mktemp -d "$PWD/.local/access.XXXXXXXX")
-domain=cluster.local
-bash "$base/setup.sh" "$ctx" "$out" "$domain"
+bash "$base/setup.sh" "$ctx" "$out"
 k() { kubectl --context "$ctx" -n fluss-access "$@"; }
 ```
 

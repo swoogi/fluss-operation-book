@@ -61,15 +61,22 @@ python3 "$base/check.py" "$out" before
 bash "$base/space.sh" "$out" > "$out/space-before.tsv"
 ```
 
-실습을 실행하는 호스트의 PATH에 JDK 17 이상의 `javac`가 있어야 한다. [시작 도구](probe.sh)는 실행 중인 Pod의 라이브러리를 사용해 [Fluss 클라이언트](ScaleProbe.java)를 컴파일한다. 쓰기 스레드는 ID 810000부터 한 건씩 보내고 완료 기한 5초, 다음 시도까지 100ms를 둔다. 동시에 읽기 스레드는 여섯 버킷 전체를 구독한다. 빈 poll은 조회한 동안 새 행이 없었다는 뜻이다. 시작 명령은 쓰기 성공과 probe 행 수신을 최대 60초 기다린다. 예열 실패 시 오류를 확인하고 `probe stop`으로 기록을 회수한다. 적어도 5초 동안 정상 부하를 먼저 기록한 뒤 다음 블록으로 간다.
+실습을 실행하는 호스트의 PATH에 JDK 17 이상의 `javac`가 있어야 한다. [시작 도구](probe.sh)는 실행 중인 Pod의 라이브러리를 사용해 [Fluss 클라이언트](ScaleProbe.java)를 컴파일한다. 쓰기 스레드는 ID 810000부터 한 건씩 보내고 완료 기한 5초, 다음 시도까지 100ms를 둔다. 동시에 읽기 스레드는 여섯 버킷 전체를 구독한다. 빈 poll은 조회한 동안 새 행이 없었다는 뜻이다. 시작 명령은 쓰기 성공과 probe 행 수신을 최대 60초 기다린다. 예열에 성공하면 정상 부하를 최소 5초 더 기록한다.
 
 관측 프로세스는 시작 후 최대 20분간 동작한다. 시작 전 증설부터 8.5절의 종료까지 이어갈 명령을 준비한다. 기한이 지났으면 `probe stop`으로 부분 표본과 종료 코드를 보존한다. 연속 관측을 다시 하려면 전용 네임스페이스를 정리하고 새 실행 디렉터리에서 증설 전 상태부터 시작한다.
 
 ```bash
 probe() { bash "$base/probe.sh" "$@" "$out"; }
 window() { python3 "$base/window.py" "$out" "$@"; }
-probe start && sleep 5
+if probe start; then
+  sleep 5
+else
+  probe stop || printf '회수한 파일과 오류 출력을 확인하세요.\n' >&2
+  printf '예열 실패. 증설을 시작하지 마세요. 실행 기록: %s\n' "$out" >&2
+fi
 ```
+
+`probe ready`를 확인한 뒤 다음 블록을 실행한다. 예열에 실패하면 `probe-client.log`와 회수된 관측 파일을 확인한다.
 
 ## TabletServer를 한 대 추가한다
 

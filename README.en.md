@@ -5,7 +5,7 @@
 The Korean and English editions share the same manifests, Helm values, SQL and scripts. Use the tag printed in your edition. Chapter walkthroughs in this release are written in Korean. The paths and commands are shared across languages.
 
 ```bash
-git clone --branch labs-2026-12-10-r7 --depth 1 \
+git clone --branch labs-2026-12-11 --depth 1 \
   https://github.com/swoogi/fluss-operation-book.git
 cd fluss-operation-book
 git describe --tags --exact-match
@@ -30,4 +30,4 @@ Run commands in Bash from the repository root. The labs use Fluss and its Helm c
 | 13 | [Measure disk pressure and expand a filesystem](examples/capacity-pressure/README.md) |
 | 14 | Inspect [replica volumes](examples/volume-recovery/inspect-replica-volume.sh) and use the [selected run records](test-results/reader/README.md) to assess a production deployment. |
 
-See the [measurements and outcomes cited in the book](test-results/reader/README.md) for this revision. The Intel WSL 2 run from the previous revision covers SQL image loading in chapters 6 and 7 and the outage and recovery sequence in chapter 11. See the [verification record](test-results/reader/ch11.md#intel-wsl-2에서-관찰한-결과). Save the logs and measurements you need before running each lab’s cleanup commands.
+See the [measurements and outcomes cited in the book](test-results/reader/README.md) for this revision. Intel WSL 2 runs cover [DNS and permissions in chapter 5](test-results/reader/ch05.md#wsl-2에서-확인한-dns와-접근-권한) and [scaling and warm-up failure in chapter 8](test-results/reader/ch08.md#wsl-2에서-확인한-증설과-예열-실패). Earlier runs cover SQL image loading in chapters 6 and 7 and the outage and recovery sequence in chapter 11. See the [verification record](test-results/reader/ch11.md#intel-wsl-2에서-관찰한-결과). Save the logs and measurements you need before running each lab’s cleanup commands.
