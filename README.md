@@ -2,10 +2,10 @@
 
 [English](README.en.md) · [한국어 장별 실습 안내](examples/README.md) · [대표 실행 기록](test-results/reader/README.md)
 
-한국어판과 영문판에서 함께 사용하는 Helm 값, Kubernetes 매니페스트, SQL, 실습 스크립트와 관찰 기록이다. 아래 명령으로 최신 실습 예제를 받는다. 책과 같은 판본은 [한국어판 실습 태그](https://github.com/swoogi/fluss-operation-book/tree/labs-2026-12-11-r3)에서 받을 수 있다.
+한국어판과 영문판에서 함께 사용하는 Helm 값, Kubernetes 매니페스트, SQL, 실습 스크립트와 관찰 기록이다. 아래 명령으로 책에서 사용하는 판본을 받는다. [한국어판 실습 태그](https://github.com/swoogi/fluss-operation-book/tree/labs-2026-12-11-r4)
 
 ```bash
-git clone --depth 1 \
+git clone --branch labs-2026-12-11-r4 --depth 1 \
   https://github.com/swoogi/fluss-operation-book.git
 cd fluss-operation-book
 ```

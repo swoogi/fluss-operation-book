@@ -2,10 +2,10 @@
 
 [한국어](README.md) · [Local kind setup](docs/kind.md) · [Selected run records](test-results/reader/README.md)
 
-The Korean and English editions share the same manifests, Helm values, SQL and scripts. The command below downloads the current labs. For an exact match with the book, use the tag printed in your edition. The [Korean edition labs](https://github.com/swoogi/fluss-operation-book/tree/labs-2026-12-11-r3) are available by tag. Chapter walkthroughs in this release are written in Korean. The paths and commands are shared across languages.
+The Korean and English editions share the same manifests, Helm values, SQL and scripts. Use the tag printed in your edition. The command below downloads the [labs for the Korean edition](https://github.com/swoogi/fluss-operation-book/tree/labs-2026-12-11-r4). Chapter walkthroughs in this release are written in Korean. The paths and commands are shared across languages.
 
 ```bash
-git clone --depth 1 \
+git clone --branch labs-2026-12-11-r4 --depth 1 \
   https://github.com/swoogi/fluss-operation-book.git
 cd fluss-operation-book
 ```
