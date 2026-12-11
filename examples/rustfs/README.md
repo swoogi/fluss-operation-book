@@ -99,7 +99,7 @@ bash "$base/sql-pod.sh" "$ctx" healthy "$out"
 )
 ```
 
-복원 출력에서 `mode=online`과 준비 주소를 확인한 후 새 reader로 다시 읽는다.
+정상 조회의 전체 SQL 표와 행 수는 화면의 `조회 기록`에 표시된 디렉터리의 `sql.log`에 남는다. 장애 단계의 `remote_access_failure_observed`는 `$out/offline/download-error.txt`에 대상 객체의 접근 실패를 기록했다는 뜻이다. `mode=online`과 준비 주소는 데이터 경로가 복원됐다는 뜻이다. 두 결과를 확인한 뒤 새 reader로 다시 읽는다. 장애 관찰이 실패하면 해당 시도의 로그를 확인하고 차단·장애 조회 블록을 다시 실행한다. 장애 관찰에 성공했지만 경로 복원에 실패했다면 `bash "$base/storage-access.sh" online "$out"`으로 경로 복원만 다시 실행한다.
 
 ```bash
 bash "$base/sql-pod.sh" "$ctx" recovered "$out"

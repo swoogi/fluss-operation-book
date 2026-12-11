@@ -5,7 +5,7 @@
 The Korean and English editions share the same manifests, Helm values, SQL and scripts. Use the tag printed in your edition. Chapter walkthroughs in this release are written in Korean. The paths and commands are shared across languages.
 
 ```bash
-git clone --branch labs-2026-12-11-r2 --depth 1 \
+git clone --branch labs-2026-12-11-r3 --depth 1 \
   https://github.com/swoogi/fluss-operation-book.git
 cd fluss-operation-book
 git describe --tags --exact-match

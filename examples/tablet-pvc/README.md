@@ -27,7 +27,7 @@ done
 
 ## 시작 조건
 
-1장의 [첫 배포 예제](../first-deployment/README.md)와 같은 Kubernetes 접근 권한, Helm, kubectl, Fluss 커넥터를 포함한 Flink SQL 이미지가 필요하다. 해당 이미지의 준비 방법은 1장과 같다. 로컬 kind 환경에서 이미지를 새 클러스터에 적재하거나 기존 클러스터의 노드가 접근할 레지스트리 주소를 사용한다. 이번 실습에는 동적 PVC를 제공하는 StorageClass와 PV 조회 권한도 필요하다. 같은 Bash 세션에서 운영서 저장소 루트에서 시작한다.
+1장의 [첫 배포 예제](../first-deployment/README.md)와 같은 Kubernetes 접근 권한, Helm 3, kubectl, Fluss 커넥터를 포함한 Flink SQL 이미지가 필요하다. 해당 이미지의 준비 방법은 1장과 같다. 로컬 kind 환경에서 이미지를 새 클러스터에 적재하거나 기존 클러스터의 노드가 접근할 레지스트리 주소를 사용한다. 동적 PVC를 제공하는 StorageClass와 PV 조회 권한, 교체 결과를 검사할 Python 3도 필요하다. 같은 Bash 세션에서 운영서 저장소 루트에서 시작한다.
 
 ```bash
 ctx=$(kubectl config current-context)
@@ -60,16 +60,25 @@ kubectl --context "$ctx" create namespace "$ns" \
 ```bash
 k apply -f "$first/zookeeper.yaml"
 k rollout status deployment/zk-zookeeper --timeout=120s
+k exec deploy/zk-zookeeper -- cat /etc/resolv.conf
 ```
 
 2장 본문에서 왔다면 2.3절로 돌아가 Helm을 설치한다. README만 따라갈 때에는 다음 블록을 한 번 실행한다.
 
 ## 배포와 연결 확인
 
+ZooKeeper Pod의 DNS 검색 목록에서 `fluss-pvc.svc.` 뒤의 클러스터 도메인을 확인해 아래 `domain`에 지정한다. 공식 차트의 기본값인 `cluster.local`과 다르면 1장의 후처리기가 ZooKeeper와 두 Fluss 서버 주소에 이 도메인을 반영한다.
+
 ```bash
+domain=cluster.local
+opts=(-f examples/helm/values-small.yaml -f "$base/values-pvc.yaml")
+if [[ $domain != cluster.local ]]; then
+  opts+=(--post-renderer "$first/cluster-domain.sh")
+  opts+=(--post-renderer-args "$ns" --post-renderer-args "$domain")
+fi
 helm install fluss fluss --repo https://downloads.apache.org/fluss/helm-chart \
   --version 1.0.0 --kube-context "$ctx" --namespace "$ns" \
-  -f examples/helm/values-small.yaml -f "$base/values-pvc.yaml" \
+  "${opts[@]}" \
   --set-string "tablet.storage.storageClass=$storage_class" --wait --timeout 4m
 k get sts,pvc,pod
 ```

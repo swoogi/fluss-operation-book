@@ -42,20 +42,25 @@ if python3 "$base/exercise.py" "$out"; then
   echo "복구 후 SQL 완료"
 else
   echo "실행 기록 유지: $out"
-  tail -n 3 "$out/requests.jsonl"
+  if [[ -f "$out/requests.jsonl" ]]; then
+    tail -n 3 "$out/requests.jsonl" ||
+      echo '요청 장부를 읽지 못했습니다.' >&2
+  fi
 fi
 ```
 
 `exercise.py`는 모든 노드가 같은 호스트에 있는 **이름이 `fluss-outage-`로 시작하는 전용 kind**만 대상으로 한다. kubectl과 kind가 가리키는 kube-system UID, 네임스페이스 UID, 대상 Docker 컨테이너 ID와 worker 역할 레이블, 리더와 ISR, Pod 배치를 다시 확인한다. 정상 상태에서 중단 직전 표본 수집 → 대상 컨테이너 `docker stop --time 0` → SQL 요청 → 같은 컨테이너 ID로 `docker start` → Node Ready와 ISR 3 확인 → SQL 재검증 순으로 진행한다. 노드 중단 중 쓰기·읽기 완료는 다음 요청으로 넘어가는 조건이다. 호스트에서 Ctrl-C나 종료 요청을 받으면 복귀를 시도한다. 호스트나 프로세스가 강제 종료되면 아래 새 터미널 복구 절차를 사용한다.
 
-ID 1002는 첫 중단 구간에서 클라이언트 프로세스에 실습 전용 8초 제한을 준다. 응답이 없을 때 저장됐는지 따로 판정하는 연습이다. ID 1003과 중단 중 첫 조회는 각각 40초, 실패 시 새 ID 1005 또는 새 조회 세션으로 각각 최대 35초 한 번 더 시도한다. 기준/복구 SQL에는 60초, 컨테이너 종료·시작에는 40·45초, 시작 후 동기화에는 150초의 상한을 둔다. 서비스 회복 후에도 Node Ready 상태의 변화를 볼 수 있게 중단 완료 후 75초까지 False·Unknown 표본을 기다린다. `timeout`에서 3초 이후 강제 종료, 호스트 실행기에서는 명령 전달과 종료 수습에 12초 여유를 둔다. 중단 구간에서 재시도까지 실패하면 오류 로그와 마지막 상태를 남기고 워커를 복구한다.
+ID 1002는 첫 중단 구간에서 클라이언트 프로세스에 실습 전용 8초 제한을 준다. 응답이 없을 때 저장됐는지 따로 판정하는 연습이다. ID 1003과 중단 중 첫 조회에는 SQL Client 실행을 각각 40초로 제한한다. 첫 조회가 실패하면 새 조회 세션을, 1003이 실패하면 새 ID 1005를 사용해 각각 35초 제한으로 한 번 더 시도한다. 기준/복구 SQL에는 60초, 컨테이너 종료·시작에는 40·45초, 시작 후 동기화에는 150초의 상한을 둔다. 서비스 회복 후에도 Node Ready 상태의 변화를 볼 수 있게 중단 완료 후 75초까지 False·Unknown 표본을 기다린다. `timeout`에서 3초 이후 강제 종료, 호스트 실행기에서는 명령 전달과 종료 수습에 12초 여유를 둔다. 중단 구간에서 재시도까지 실패하면 오류 로그와 마지막 상태를 남기고 워커를 복구한다.
 
 `requests.jsonl`은 명령 전·후 UTC, 이벤트 ID, 완료 응답 여부를 호스트에 저장한다. `timeline.jsonl`은 Kubernetes Node Ready와 ZooKeeper의 버킷 리더·ISR을 순차 조회한 표본이다. 관찰 하나가 끝난 2초 뒤 다음 표본을 시작한다. 각 읽기 명령의 상한은 20초다. SQL 시간에는 로컬 Flink 실행 환경 기동과 카탈로그 연결이 포함된다. 성공한 각 SELECT는 호스트 장부에서 해당 조회의 시작 지점까지 기록된 쓰기와 대조한다. 먼저 완료 응답을 받은 모든 ID와 내용을 한 번씩 읽어야 한다. 앞서 시도했지만 응답을 받지 못한 ID가 보이면 원래 내용과 같은지 확인한다. 이후에 시도한 ID와 중복 행은 오류다. 성공 응답을 받은 ID 누락, 예상 밖의 ID 또는 중복이 있으면 검증기가 실패한다.
 
-워커 중단 중에 수집한 표본만 보려면 아래 명령을 실행한다. `stop-returned` 이후에 조회를 시작하고 `start-request`까지 조회를 마친 표본의 종료 시각, Ready, 버킷 리더와 ISR이 나온다. 실행 디렉터리의 두 JSONL 파일만 읽으므로 클러스터를 정리한 뒤에도 확인할 수 있다.
+워커 중단 중에 수집한 표본만 보려면 아래 명령을 실행한다. `stop-returned` 이후에 조회를 시작하고 `start-request`까지 조회를 마친 표본의 종료 시각, Ready, 버킷 리더와 ISR이 나온다. 실행 디렉터리의 두 JSONL 파일만 읽으므로 클러스터를 정리한 뒤에도 확인할 수 있다. 중단과 재시작 양쪽 시각이 남아 있고 그 사이에 완료된 표본이 있어야 한다. 표본이 없으면 실행 기록을 보존하고 워커 상태를 확인한다. 워커가 계속 멈춰 있으면 다음 복구 절차를 실행한다.
 
 ```bash
-python3 "$base/down_samples.py" "$out"
+if ! python3 "$base/down_samples.py" "$out"; then
+  echo '완료 표본을 얻지 못했습니다. 워커 복구 절차를 확인하세요.' >&2
+fi
 ```
 
 ### 새 터미널에서 멈춘 워커 복구
@@ -73,20 +78,30 @@ out="$PWD/.local/worker-outage.XXXXXXXX"
 export KUBECONFIG="$out/kubeconfig"
 export DOCKER_CONTEXT="$(cat "$out/docker-context")"
 base=examples/worker-outage
-bash examples/kind/dedicated.sh check "$out" outage &&
-  python3 "$base/exercise.py" "$out" --restore-only
+if bash examples/kind/dedicated.sh check "$out" outage &&
+   python3 "$base/exercise.py" "$out" --restore-only; then
+  echo '워커 시작 명령 완료'
+else
+  echo '워커 시작 미확인. 위 진단을 확인하세요.' >&2
+fi
 ```
 
-`--restore-only`가 반환하는 값은 저장한 워커 컨테이너 ID다. 워커를 시작한 뒤 아래 명령으로 Ready와 전체 ISR이 함께 돌아오는지 확인한다. 두 조건을 만족하는 표본이 나올 때까지 150초 동안 관찰을 반복한다. 마지막 조회에는 각 명령의 응답 제한 시간이 추가될 수 있다.
+`--restore-only`는 저장한 워커 컨테이너 ID를 출력한다. `워커 시작 명령 완료`를 확인한 뒤 아래 명령으로 Ready와 전체 ISR이 함께 돌아오는지 확인한다. 두 조건을 만족하는 표본이 나올 때까지 150초 동안 관찰을 반복한다. 마지막 조회에는 각 명령의 응답 제한 시간이 추가될 수 있다.
 
 ```bash
-python3 "$base/observe.py" "$out" --wait-restored
+if ! python3 "$base/observe.py" "$out" --wait-restored; then
+  echo 'Ready와 전체 ISR 복귀를 확인하지 못했습니다.' >&2
+fi
 ```
 
-1004 시도 전에 중단됐다면 요청과 마지막 상태 표본을 보존한다. 멈춰 있는 전용 워커는 `--restore-only`로 시작한 뒤 Node Ready와 ISR을 따로 점검한다. 1004 이후에 중단됐다면 첫 프로세스가 종료된 뒤 원 요청의 SQL 출력과 `requests.jsonl`의 1004 시작 기록을 확인한다. 같은 워커가 Ready이고 세 복제본이 모두 ISR에 돌아왔을 때 아래 명령으로 재개한다. 재개 경로는 전체 ISR을 확인하고 새 SELECT에 보이는 ID를 보존한 뒤, 새로운 점검 ID 1006으로 쓰기와 조회를 확인한다. 1004가 이미 완료됐고 최종 읽기만 실패했다면 재개 경로는 읽기만 수행한다. 기존 읽기 출력이 있으면 새 파일 번호를 붙여 보존하며, 검증기는 마지막 성공한 최종 읽기를 사용한다. 1006이 이미 시도됐다면 다시 보내지 않고 최종 읽기로 결과를 확인한다. 두 복구 쓰기 모두 미확정이면 행이 보여도 완료 응답 검사는 통과하지 않는다.
+1004 시도 전에 중단됐다면 요청과 마지막 상태 표본을 보존한다. 멈춰 있는 전용 워커는 `--restore-only`로 시작한 뒤 Node Ready와 ISR을 따로 점검한다. 1004 이후에 중단됐다면 첫 프로세스가 종료된 뒤 `write-1004.txt`와 `requests.jsonl`의 1004 시작 기록을 확인한다. 두 기록이 있고 같은 워커가 실행 중이며 Node Ready가 True이고 세 복제본이 모두 ISR에 돌아왔을 때 아래 명령으로 재개한다. 재개 경로는 전체 ISR을 확인하고 새 SELECT에 보이는 ID를 보존한 뒤, 새로운 점검 ID 1006으로 쓰기와 조회를 확인한다. 1004가 이미 완료됐고 최종 읽기만 실패했다면 재개 경로는 읽기만 수행한다. 기존 읽기 출력이 있으면 새 파일 번호를 붙여 보존하며, 검증기는 마지막 성공한 최종 읽기를 사용한다. 1006이 이미 시도됐다면 다시 보내지 않고 최종 읽기로 결과를 확인한다. 두 복구 쓰기 모두 미확정이면 행이 보여도 완료 응답 검사는 통과하지 않는다.
 
 ```bash
-python3 "$base/exercise.py" "$out" --finish-restored
+if python3 "$base/exercise.py" "$out" --finish-restored; then
+  echo '복구 후 SQL 완료'
+else
+  echo "복구 후 SQL 미완료. 실행 기록 유지: $out" >&2
+fi
 ```
 
 기본 또는 재개 경로의 마지막 읽기가 끝나면 다음을 실행한다. 판정기는 SQL 표의 열 이름, 모든 행과 완료 건수를 확인한 뒤 각 행을 요청 장부와 대조한다. 첫 데이터 행부터 저장한 발췌에는 열 이름이 없어 판정할 수 없다.

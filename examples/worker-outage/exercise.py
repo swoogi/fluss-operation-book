@@ -70,7 +70,10 @@ def main():
         ledger = [json.loads(line) for line in journal.read_text().splitlines()] if journal.is_file() else []
         attempted = any(row.get("action") == "start" and row.get("event_id") == 1004 for row in ledger)
         if not attempted or not (lab.out / "write-1004.txt").is_file():
-            raise ValueError("1004 시도 전에는 재개할 수 없습니다. 워커 상태와 마지막 요청 기록을 확인하세요.")
+            raise ValueError(
+                "1004 시작 기록 또는 write-1004.txt가 없습니다. "
+                "워커 상태와 요청 장부를 확인하세요."
+            )
         latest = sample(lab, target)
         if (not obj["State"]["Running"] or latest["ready"] != "True"
                 or set(latest["isr"]) != set(target["replicas"])):

@@ -29,16 +29,25 @@ Fluss의 릴리스 이름을 `fluss`로 고정한다. 같은 릴리스의 Tablet
 ```bash
 k apply -f "$first/zookeeper.yaml"
 k rollout status deployment/zk-zookeeper --timeout=150s
+k exec deploy/zk-zookeeper -- cat /etc/resolv.conf
 ```
 
 4장 본문을 따라가는 독자는 여기서 4.2절의 Helm 설치로 돌아간다. 이 README만으로 진행하면 다음 블록을 사용한다.
 
 ## Fluss 배포
 
+ZooKeeper Pod의 DNS 검색 목록에서 `fluss-placement.svc.` 뒤의 클러스터 도메인을 확인해 아래 `domain`에 지정한다. 공식 차트의 기본값인 `cluster.local`과 다르면 1장의 후처리기가 ZooKeeper와 두 Fluss 서버 주소에 이 도메인을 반영한다.
+
 ```bash
 charts=https://downloads.apache.org/fluss/helm-chart
+domain=cluster.local
+opts=(-f "$base/values.yaml")
+if [[ $domain != cluster.local ]]; then
+  opts+=(--post-renderer "$first/cluster-domain.sh")
+  opts+=(--post-renderer-args "$ns" --post-renderer-args "$domain")
+fi
 helm install fluss fluss --repo "$charts" --version 1.0.0 \
-  --kube-context "$ctx" --namespace "$ns" -f "$base/values.yaml" \
+  --kube-context "$ctx" --namespace "$ns" "${opts[@]}" \
   --wait --timeout 5m
 k get statefulsets
 k get pods -l app.kubernetes.io/instance=fluss -o wide
@@ -96,9 +105,9 @@ k get pods -o wide | tee "$out/pods.txt"
 python3 "$base/observe.py" "$ctx" | tee "$out/placement.txt"
 ```
 
-[관찰 도구](observe.py)는 이 실습에서 준비한 ZooKeeper의 `ls`·`get`과 Kubernetes의 Pod 조회만 사용한다. 단일 조회마다 최대 18초를 기다린다. Fluss의 등록 리스너에 들어간 Pod DNS 이름으로 노드를 찾고, 테이블 ID를 알아낸 뒤 버킷 할당과 리더·ISR을 대조한다. 세 서버가 다른 워커에 있고 각 버킷의 복제본 두 개가 서로 다른 워커에 있으며 리더가 ISR에 속하고 ISR·할당 집합이 일치할 때 0을 반환한다. Pod·서버 ID·리더 조합은 실행마다 달라질 수 있다.
+[관찰 도구](observe.py)는 이 실습에서 준비한 ZooKeeper의 `ls`·`get`과 Kubernetes의 Pod 조회만 사용한다. 개별 kubectl 호출에 최대 18초를 두고 배치를 한 번 조회한다. Fluss의 등록 리스너에 들어간 Pod DNS 이름으로 노드를 찾고, 테이블 ID를 알아낸 뒤 버킷 할당과 리더·ISR을 대조한다. `distinct_workers`는 버킷마다 사본이 있는 서로 다른 워커의 수다. 워커 이름이 필요하면 같은 출력의 서버 ID별 노드 목록에서 찾는다. 세 서버가 다른 워커에 있고 각 버킷의 복제본 두 개가 서로 다른 워커에 있으며 리더가 ISR에 속하고 ISR·할당 집합이 일치할 때 0을 반환한다. Pod·서버 ID·리더 조합은 실행마다 달라질 수 있다.
 
-테이블 생성 직후에는 복제본이 합류하는 중일 수 있다. 최대 2분 동안 다시 조회하고 여전히 조건이 충족되지 않으면 표와 서버 로그를 남긴다. 스케줄링에서 멈췄다면 해당 Pod의 `kubectl describe` 하단 이벤트와 노드의 taint·가용 자원·hostname 레이블을 먼저 본다.
+테이블 생성 직후에는 복제본이 합류하는 중일 수 있다. 첫 조회에서 할당과 ISR이 다르면 관찰 시각을 기록하고 명령을 한 번 더 실행한다. 두 번째 조회에서도 차이가 남으면 표와 해당 버킷의 리더·팔로워 로그를 남긴다. 스케줄링에서 멈췄다면 해당 Pod의 `kubectl describe` 하단 이벤트와 노드의 taint·가용 자원·hostname 레이블을 먼저 본다.
 
 ## 로그 보존과 정리
 

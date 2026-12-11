@@ -20,6 +20,12 @@ if [[ "$(cat "$out/kube-context")" != "$ctx" || -z $saved_uid || "$saved_uid" !=
   echo '실행 기록과 네임스페이스가 일치하는지 확인하세요.' >&2; exit 1
 fi
 stage="$out/$phase"
+if [[ $phase == recovered ]]; then
+  [[ -s $out/healthy/rows.json ]] || { echo '먼저 healthy 조회를 완료하세요.' >&2; exit 1; }
+  [[ -s $out/offline/download-error.txt ]] || {
+    echo '먼저 offline 조회에서 대상 원격 세그먼트의 접근 실패를 확인하세요.' >&2; exit 1;
+  }
+fi
 if [[ $phase == write ]]; then
   mkdir "$stage"  # A partial write must never be replayed.
   attempt=$stage
@@ -30,9 +36,6 @@ else
   [[ $phase != offline ]] || result=download-error.txt
   if [[ -e $stage/$result ]]; then
     echo "이미 판정이 끝난 조회입니다: $stage/$result" >&2; exit 1
-  fi
-  if [[ $phase == recovered && ! -s $out/healthy/rows.json ]]; then
-    echo "먼저 healthy 조회를 완료하세요." >&2; exit 1
   fi
   attempt_id=$(python3 -c 'import uuid; print(uuid.uuid4().hex[:12])')
   attempt="$stage/$attempt_id"

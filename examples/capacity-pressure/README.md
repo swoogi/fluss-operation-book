@@ -1,6 +1,6 @@
 # 워커별 볼륨 여유와 버킷 로그 측정
 
-실습 전용 kind 노드 세 대에서 서로 다른 ext4 파일시스템을 만들고, 동일 버킷의 데이터를 두 번 쓴 후 워커 한 곳의 파일시스템을 확장한다. 각 입력과 확장 사이에 Pod에서 측정한 가용 바이트와 로컬 로그 길이를 보존한다. 복제본과 입력을 유지한 상태에서 확장이 반영됐는지 확인한다.
+실습 전용 kind 노드 세 대에서 서로 다른 ext4 파일시스템을 만들고, 동일 버킷의 데이터를 두 번 쓴 후 워커 한 곳의 파일시스템을 확장한다. 각 입력과 확장 사이에 Pod에서 측정한 가용 바이트와 로컬 로그 길이를 보존한다. 두 배치의 쓰기가 끝난 뒤 기존 복제본과 저장한 데이터를 유지한 채 확장하고, 새 SQL 세션에서 다시 조회한다.
 
 ## 전용 클러스터와 이미지
 
@@ -95,13 +95,19 @@ python3 "$base/check.py" "$out"
 
 ## 정리
 
+새 Bash에서는 처음 사용한 Docker 엔진을 선택한다. 최초 실습 이름과 같은 `kind-name`을 가진 `.local/capacity-pressure.*` 디렉터리의 실제 경로를 `out`에 지정하고, 그 경로의 `kubeconfig`를 `KUBECONFIG`에 지정한다. `base=examples/capacity-pressure`, `ctx=kind-$(cat "$out/kind-name")`을 설정하고 앞서 정의한 `k` 함수를 다시 입력한다.
+
 ```bash
-k get pods,pvc,sts -o wide > "$out/objects-after.txt"
-bash examples/first-deployment/collect-logs.sh "$ctx" fluss-capacity "$out" \
-  coordinator-server-0 tablet-server-{0,1,2}
+if ! k get pods,pvc,sts -o wide > "$out/objects-after.txt"; then
+  printf '%s\n' '리소스 목록 저장 실패. 컨텍스트와 API 상태를 확인하세요.' >&2
+fi
+if ! bash examples/first-deployment/collect-logs.sh "$ctx" \
+    fluss-capacity "$out" coordinator-server-0 tablet-server-{0,1,2}; then
+  printf '%s\n' '로그 수집 일부 실패. 표시된 디렉터리의 오류를 확인하세요.' >&2
+fi
 ```
 
-수집 실패가 있으면 오류 파일을 확인하고 다시 수집한다. 필요한 기록을 확보한 뒤 전용 클러스터를 정리한다.
+실패한 요청의 `.err` 파일을 확인하고 필요한 로그를 다시 수집한다. 필요한 기록을 확보했거나 누락 사유를 기록하고 마치기로 결정한 뒤 정리 도구를 실행한다.
 
 ```bash
 bash "$base/cleanup.sh" "$out"
