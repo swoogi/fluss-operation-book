@@ -39,6 +39,7 @@ assert m == [{"node":"DEFAULT_PATH_FOR_NON_LISTED_NODES",
     [[ $uid == "$(cat "$out/cluster-uid")" ]]
     if [[ $mode == grow ]]; then
       target=${3:?늘릴 워커 이름}
+      python3 "$(dirname "$0")/volume-choices.py" "$out/batch-2.json" --check "$target"
       [[ $target == "${workers[0]}" || $target == "${workers[1]}" || $target == "${workers[2]}" ]]
     else
       require_no_pvs

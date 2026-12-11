@@ -17,24 +17,14 @@ out=$(mktemp -d "$PWD/.local/rolling-maintenance.XXXXXXXX")
 printf '%s\n' "$ctx" > "$out/kube-context"
 ```
 
-새 kind에는 호스트의 SQL 이미지가 없다. 부록에서 만든 `kind-클러스터이름` 컨텍스트를 선택한 상태에서 노드 플랫폼에 맞게 클라이언트를 빌드하고 서버 이미지와 함께 모든 노드에 적재한다. Docker 클라이언트와 엔진은 `docker image save --platform`을 지원하는 API 1.48 이상이어야 한다.
+로컬 kind에서는 아래 도구가 노드 아키텍처에 맞춰 SQL Client를 빌드하고 Fluss·ZooKeeper 이미지와 함께 모든 노드에 적재한다. 이미지 아카이브를 만들려면 Docker API 1.48 이상이 필요하다.
 
 ```bash
-lab=${ctx#kind-}
-arch=$(kubectl --context "$ctx" get nodes \
-  -o jsonpath='{.items[0].status.nodeInfo.architecture}')
-platform="linux/$arch"
 export CLIENT_IMAGE=fluss-ops/flink-sql:2.3.0-fluss-1.0.0
-first=examples/first-deployment
-docker build --platform "$platform" -t "$CLIENT_IMAGE" \
-  -f "$first/Dockerfile.flink" "$first"
-docker pull --platform "$platform" apache/fluss:1.0.0
-docker pull --platform "$platform" zookeeper:3.9.2
-docker image save --platform "$platform" -o "$out/images.tar" \
-  "$CLIENT_IMAGE" apache/fluss:1.0.0 zookeeper:3.9.2 &&
-  kind load image-archive "$out/images.tar" --name "$lab" &&
-  rm "$out/images.tar"
+bash examples/kind/prepare-images.sh "$ctx" "$CLIENT_IMAGE"
 ```
+
+마지막 줄의 컨텍스트와 SQL Client 이미지 이름을 확인한 뒤 배포한다. 컨텍스트와 Docker 엔진이 서로 다른 클러스터를 가리키면 이미지 준비 단계에서 멈춘다.
 
 이 장의 배포 스크립트는 클러스터 DNS 도메인이 `cluster.local`인 환경을 전제로 한다. 다른 도메인을 쓰려면 1장처럼 ZooKeeper 주소와 두 Fluss 서버의 광고 주소를 해당 도메인에 맞춰야 한다.
 

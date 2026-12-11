@@ -11,35 +11,12 @@ set -euo pipefail
 base=examples/worker-outage
 mkdir -p .local
 out=$(mktemp -d "$PWD/.local/worker-outage.XXXXXXXX")
-lab=fluss-outage-$(date +%H%M%S)
 export KUBECONFIG="$out/kubeconfig"
-ctx=kind-$lab
-printf '%s\n' "$lab" > "$out/kind-name"
-printf '%s\n' "$ctx" > "$out/kube-context"
-kind create cluster --name "$lab" --config examples/kind/multi-worker.yaml \
-  --image kindest/node:v1.36.4 --kubeconfig "$KUBECONFIG" --wait 180s
-bash examples/kind/dedicated.sh record "$out" outage
-kubectl --context "$ctx" get nodes -o wide
-```
-
-노드의 플랫폼을 확인해 Docker Hub에서 Fluss와 ZooKeeper를 받고, [1장의 Dockerfile](../first-deployment/Dockerfile.flink)로 Flink SQL Client를 빌드한다. 첫 빌드에는 Flink 기본 이미지와 Maven Central의 Fluss 커넥터가 필요하다. 서버 이미지는 모든 노드에, SQL Client는 장애 중에도 실행할 컨트롤 플레인에 적재한다.
-
-```bash
-node_image=$(docker inspect "$lab-control-plane" --format '{{.Image}}')
-platform=$(docker image inspect "$node_image" --format '{{.Os}}/{{.Architecture}}')
 image=fluss-ops/flink-sql:2.3.0-fluss-1.0.0
-docker pull --platform "$platform" apache/fluss:1.0.0
-docker pull --platform "$platform" zookeeper:3.9.2
-first=examples/first-deployment
-docker buildx build --platform "$platform" --load -t "$image" \
-  -f "$first/Dockerfile.flink" "$first"
-docker image save --platform "$platform" apache/fluss:1.0.0 zookeeper:3.9.2 \
-  -o "$out/servers.tar"
-docker image save --platform "$platform" "$image" -o "$out/client.tar"
-kind load image-archive --name "$lab" "$out/servers.tar"
-kind load image-archive --name "$lab" --nodes "$lab-control-plane" \
-  "$out/client.tar"
+bash "$base/prepare-kind.sh" "$out" "$image"
 ```
+
+준비 도구는 제어면 하나와 워커 세 개를 만들고 노드 목록을 보여 준다. 노드 아키텍처에 맞는 Fluss·ZooKeeper 이미지는 모든 노드에, SQL Client 이미지는 장애 중에도 살아 있을 제어면에 적재한다. 첫 빌드에는 Flink 기본 이미지와 Fluss 커넥터를 내려받을 수 있어야 한다. 이미지 준비가 중단됐다면 같은 실행 디렉터리에서 마지막 명령을 다시 실행한다. 도구는 기록된 클러스터와 Docker 엔진을 확인한 뒤 이미지를 준비한다.
 
 여기까지 실행하면 클러스터와 이미지가 준비됐다. 본문을 함께 읽는 독자는 **10.1절의 배포 명령**으로 돌아간다.
 
@@ -49,6 +26,7 @@ README의 순서로 진행할 때는 이 단계에서 한 번 배포하고 기�
 
 ```bash
 CLIENT_IMAGE="$image" bash "$base/deploy.sh" "$out"
+ctx=$(cat "$out/kube-context")
 k() { kubectl --context "$ctx" -n fluss-outage "$@"; }
 k get pods,sts,pvc -o wide | tee "$out/objects-before.txt"
 python3 "$base/prepare.py" "$out"
@@ -142,4 +120,4 @@ bash examples/kind/dedicated.sh delete "$out" outage
 
 정리 도구는 시작할 때 저장한 Docker 엔진 ID·kube-system UID를 대조하고 전용 네임스페이스 정리가 성공한 뒤 kind를 삭제한다. API 조회 또는 식별자 대조가 실패하면 해당 클러스터와 기록을 남긴다.
 
-`cleanup.sh`는 시작 시 기록한 UID로 네임스페이스를 삭제한다. PV의 최종 상태도 보존하려면 정리 블록을 실행하기 전에 `kubectl --context "kind-$lab" get pv`로 확인한다. 호스트의 SQL·표본 파일은 보존한다. [실행 결과](../../test-results/reader/ch10.md#중단과-복구-시간표)
+`cleanup.sh`는 시작 시 기록한 UID로 네임스페이스를 삭제한다. PV의 최종 상태도 보존하려면 정리 블록을 실행하기 전에 `kubectl --context "$ctx" get pv`로 확인한다. 호스트의 SQL·표본 파일은 보존한다. [실행 결과](../../test-results/reader/ch10.md#중단과-복구-시간표)

@@ -29,8 +29,14 @@ for p, snap in zip(phases, snaps):
             p + ": 두 워커에 복제본이 있어야 합니다")
     by_node.append(servers)
 
-selected = min((v for v in by_node[2].values() if v["bucket_replica"]),
-               key=lambda v: v["available_bytes"])["worker"]
+grown_nodes = [node for node, row in by_node[3].items()
+               if row["total_bytes"] > by_node[2][node]["total_bytes"]]
+require(len(grown_nodes) == 1, "파일시스템 한 곳의 확장을 확인하세요")
+selected = grown_nodes[0]
+candidates = [row for row in by_node[2].values() if row["bucket_replica"]]
+require(by_node[2][selected]["bucket_replica"] and
+        by_node[2][selected]["available_bytes"] == min(row["available_bytes"] for row in candidates),
+        "복제본이 있고 가용 공간이 가장 적었던 워커를 확인하세요")
 for node in by_node[0]:
     rows = [m[node] for m in by_node]
     a, b, c, d = rows

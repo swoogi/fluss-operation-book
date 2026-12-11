@@ -15,4 +15,7 @@ for field in ("claim", "claim_uid", "pv", "pv_uid"):
 for state in (before, after):
     if state.get("claim_phase") != "Bound" or state.get("claim_ref_uid") != state["claim_uid"]:
         sys.exit("PVC의 바인딩과 PV의 claimRef UID를 확인하세요.")
+print("대상  교체 전 UID  교체 후 UID")
+for label, field in (("Pod", "pod_uid"), ("PVC", "claim_uid"), ("PV", "pv_uid")):
+    print(label, before[field], after[field])
 print("새 Pod UID와 같은 PVC·PV 연결 확인")

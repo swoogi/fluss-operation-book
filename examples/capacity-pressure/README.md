@@ -75,16 +75,16 @@ sql read | tee "$out/read-before.txt"
 
 ## 한 워커의 배후 파일시스템 확장
 
-마지막 출력에서 복제본이 있는 워커 두 대 중 여유가 더 적은 워커의 이름을 확인한다. 아래 계산은 같은 표본에서 같은 기준으로 한 대를 선택한다. 이 실습에서는 해당 워커의 local-path 디렉터리 전체에 한 파일시스템이 연결되어 있다. `grow`는 backing 일반 파일을 32MiB 늘리고 loop 장치와 ext4의 크기를 갱신한다. 두 번째 호출은 같은 목표 크기를 사용한다. 운영 환경의 CSI 볼륨, 스토리지 풀, 노드 파일시스템은 각각 증설 절차와 권한을 확인한다.
+마지막 출력에서 복제본이 있는 워커 두 대 중 여유가 더 적은 워커의 이름을 확인한다. 표에서 워커 이름 전체를 읽어 직접 선택한다. 이 실습에서는 해당 워커의 local-path 디렉터리 전체에 한 파일시스템이 연결되어 있다. `grow`는 backing 일반 파일을 32MiB 늘리고 loop 장치와 ext4의 크기를 갱신한다. 두 번째 호출은 같은 목표 크기를 사용한다. 운영 환경의 CSI 볼륨, 스토리지 풀, 노드 파일시스템은 각각 증설 절차와 권한을 확인한다.
 
 ```bash
-hot=$(python3 - "$out/batch-2.json" <<'PY'
-import json, sys
-rows = json.load(open(sys.argv[1]))["servers"]
-copies = [r for r in rows if r["bucket_replica"]]
-print(min(copies, key=lambda r: r["available_bytes"])["worker"])
-PY
-)
+python3 "$base/volume-choices.py" "$out/batch-2.json"
+```
+
+표에서 리더와 팔로워의 `available_bytes`를 비교한다. 아래 `hot`에 두 값 중 작은 쪽의 워커 이름 전체를 넣는다. 선택한 워커가 이 조건을 충족해야 확장을 시작한다.
+
+```bash
+hot='표에서 선택한 워커 이름'
 bash "$base/node-volumes.sh" "$out" grow "$hot" | tee "$out/grow.txt"
 observe > "$out/grown.json"
 sql read | tee "$out/read-after.txt"
