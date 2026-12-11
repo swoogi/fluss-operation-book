@@ -11,7 +11,7 @@ helm version --short
 
 Colima가 실행 중인데 Docker가 다른 엔진을 가리키면 프로필의 이름을 확인한다. For the default Colima profile, run `export DOCKER_CONTEXT=colima` in this shell and retry `docker info`.
 
-이 책의 Kubernetes 1.36.4 노드에는 Helm 3.21.x 또는 3.22.x를 사용한다. For a different cluster, match its Kubernetes **server** version and the Helm minor version against the [Helm support matrix](https://helm.sh/docs/v3/topics/version_skew/). Chapter 8 used [Helm 3.22.2 with Kubernetes 1.36.4](../test-results/scale-rebalance/2026-12-10-kind-paste/versions.txt). The original Helm 3.18.6 run succeeded outside its supported Kubernetes range.
+이 책의 Kubernetes 1.36.4 노드에는 Helm 3.21.x 또는 3.22.x를 사용한다. For a different cluster, match its Kubernetes **server** version and the Helm minor version against the [Helm support matrix](https://helm.sh/docs/v3/topics/version_skew/). Chapter 8 used [Helm 3.22.2 with Kubernetes 1.36.4](../test-results/reader/ch08.md#이미지-적재와-초기-배포). The original Helm 3.18.6 run succeeded outside its supported Kubernetes range.
 
 ## 단일 노드 / Single node
 

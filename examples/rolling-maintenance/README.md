@@ -1,6 +1,6 @@
 # TabletServer를 한 대씩 교체하기
 
-Fluss 버전과 Helm 리비전을 고정하고 세 TabletServer의 Pod를 하나씩 교체한다. 각 교체의 승인 조건은 클러스터 건강 상태, 버킷별 리더·ISR, Pod와 PVC 연결, 이미 쓴 행과 새로 쓴 행을 읽은 결과다. 9장 원고 · [원고 순서로 실행한 kind 기록](../../test-results/reader/ch09.md#퇴거와-복귀-후-sql)
+Fluss 버전과 Helm 리비전을 고정하고 세 TabletServer의 Pod를 하나씩 교체한다. 각 교체의 승인 조건은 클러스터 건강 상태, 버킷별 리더·ISR, Pod와 PVC 연결, 이미 쓴 행과 새로 쓴 행을 읽은 결과다. [퇴거와 복귀 후 SQL 실행 결과](../../test-results/reader/ch09.md#퇴거와-복귀-후-sql)
 
 ## 전용 환경 배포
 

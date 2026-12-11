@@ -160,4 +160,4 @@ bash examples/kind/dedicated.sh delete "$out" diag
 
 정리 도구는 시작할 때 저장한 Docker 엔진 ID·kube-system UID를 대조하고 전용 네임스페이스 정리가 성공한 뒤 kind를 삭제한다. API 조회 또는 식별자 대조가 실패하면 해당 클러스터와 기록을 남긴다.
 
-호스트의 SQL 출력·관찰 파일은 보존된다. [독립 reader 7개의 판정 결과](../../test-results/remote-diagnosis/2026-12-10-kind-fresh-shell/check.txt) · [새 터미널 복구 기록](../../test-results/reader/ch11.md#새-터미널에서-경로-복원)
+호스트의 SQL 출력·관찰 파일은 보존된다. [새 터미널 복구와 독립 reader 7개의 판정 결과](../../test-results/reader/ch11.md#새-터미널에서-경로-복원)

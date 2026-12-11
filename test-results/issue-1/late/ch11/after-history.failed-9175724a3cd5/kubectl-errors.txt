@@ -1,1 +1,0 @@
-kubectl run diag-history-c9d10874 --image=fluss-ops/remote-sql:2.3.0-fluss-1.0.0 Error from server (Forbidden): pods "diag-history-c9d10874" is forbidden: exceeded quota: retry-interruption, requested: count/pods=1, used: count/pods=5, limited: count/pods=0

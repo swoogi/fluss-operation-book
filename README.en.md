@@ -2,13 +2,12 @@
 
 [한국어](README.md) · [Local kind setup](docs/kind.md) · [Selected run records](test-results/reader/README.md)
 
-The Korean and English editions share the same manifests, Helm values, SQL and scripts. Use the tag printed in your edition. Chapter walkthroughs in this release are written in Korean. The paths and commands are shared across languages.
+The Korean and English editions share the same manifests, Helm values, SQL and scripts. The command below downloads the current labs. For an exact match with the book, use the tag printed in your edition. The [Korean edition labs](https://github.com/swoogi/fluss-operation-book/tree/labs-2026-12-11-r3) are available by tag. Chapter walkthroughs in this release are written in Korean. The paths and commands are shared across languages.
 
 ```bash
-git clone --branch labs-2026-12-11-r3 --depth 1 \
+git clone --depth 1 \
   https://github.com/swoogi/fluss-operation-book.git
 cd fluss-operation-book
-git describe --tags --exact-match
 ```
 
 Run commands in Bash from the repository root. The labs use Fluss and its Helm chart 1.0.0, Flink 2.3.0 and Java 17 for the SQL client. For a laptop, use Docker on Colima or inside WSL 2 Ubuntu with Buildx, kind, kubectl, Helm 3 and Python 3.9+. Chapter 8 also uses javac 17 or newer on the host. Chapters 10, 12 and 13 create dedicated clusters as part of their own instructions.

@@ -4,7 +4,7 @@
 
 ## 실행 준비
 
-저장소 루트의 Bash 세션에서 시작한다. Bash, kubectl, Helm 3, Python 3, 기본 StorageClass, 전용 네임스페이스 생성·삭제와 Pod 실행 권한이 필요하다. 단일 노드 kind에서는 [부록](../../docs/kind.md)의 별도 kubeconfig를 사용하고 [1장](../first-deployment/README.md)의 Flink SQL 이미지를 적재한다. 최초 표본은 4 CPU·8GiB의 단일 노드 kind에서, UID 교정 후 표본은 3 CPU·6GiB Colima의 세 워커 kind에서 수집했다. 출처 열을 추가한 조회는 3 CPU·5GiB Colima의 단일 노드에서 실행했다. 호스트에 여는 서비스 포트는 없다. 전용 네임스페이스는 `fluss-config`다.
+저장소 루트의 Bash 세션에서 시작한다. Bash, kubectl, Helm 3, Python 3, 기본 StorageClass, 전용 네임스페이스 생성·삭제와 Pod 실행 권한이 필요하다. 단일 노드 kind에서는 [부록](../../docs/kind.md)의 별도 kubeconfig를 사용하고 [1장](../first-deployment/README.md)의 Flink SQL 이미지를 적재한다. 단일 노드와 세 워커 kind에서 실행할 수 있다. 실행에 사용한 Colima VM은 3~4 CPU, 메모리 5~8GiB였다. 호스트에 여는 서비스 포트는 없다. 전용 네임스페이스는 `fluss-config`다.
 
 ```bash
 set -euo pipefail
